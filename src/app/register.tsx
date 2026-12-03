@@ -242,14 +242,30 @@ export default function Register() {
     const cleaned = text.replace(/[^0-9]/g, "");
     const updated = [...otp];
 
-    if (cleaned.length > 1) {
-      // Handle paste of up to 6 digits
+    if (cleaned.length >= 6) {
+      // Handle full 6-digit OTP paste into any box
       const pastedDigits = cleaned.slice(0, 6).split("");
       pastedDigits.forEach((digit, i) => {
-        if (i < 6) updated[i] = digit;
+        updated[i] = digit;
       });
       setOtp(updated);
-      const nextIndex = Math.min(pastedDigits.length, 5);
+      otpRefs.current[5]?.focus();
+    } else if (cleaned.length > 1 && otp[index]) {
+      // User typed a new digit into a box that already had one digit
+      const nextDigit = cleaned.startsWith(otp[index]) ? cleaned.slice(-1) : cleaned[0];
+      updated[index] = nextDigit;
+      setOtp(updated);
+      if (index < 5) {
+        otpRefs.current[index + 1]?.focus();
+      }
+    } else if (cleaned.length > 1) {
+      // Partial multi-digit paste
+      const pastedDigits = cleaned.split("");
+      pastedDigits.forEach((digit, i) => {
+        if (index + i < 6) updated[index + i] = digit;
+      });
+      setOtp(updated);
+      const nextIndex = Math.min(index + pastedDigits.length, 5);
       otpRefs.current[nextIndex]?.focus();
     } else {
       updated[index] = cleaned;
@@ -260,7 +276,6 @@ export default function Register() {
     }
 
     if (errorMessage) setErrorMessage(null);
-    if (resendNotice) setResendNotice(null);
   };
 
   const handleOtpKeyPress = (key: string, index: number) => {
@@ -445,9 +460,12 @@ export default function Register() {
                     onFocus={() => setFocusedOtpIndex(index)}
                     onBlur={() => setFocusedOtpIndex(null)}
                     keyboardType="number-pad"
-                    maxLength={index === 0 ? 6 : 1}
+                    inputMode="numeric"
+                    autoComplete={index === 0 ? "one-time-code" : "off"}
+                    maxLength={6}
                     selectTextOnFocus
                     selectionColor={SystemColors.blue}
+                    accessibilityLabel={`Verification digit ${index + 1} of 6`}
                     style={[
                       styles.otpBox,
                       digit ? styles.otpBoxFilled : undefined,
@@ -953,19 +971,27 @@ const styles = StyleSheet.create({
   otpRow: {
     flexDirection: "row",
     justifyContent: "space-between",
+    alignItems: "center",
+    alignSelf: "center",
     width: "100%",
-    marginBottom: 16,
+    maxWidth: 320,
+    marginBottom: 18,
     gap: 8,
   },
   otpBox: {
     flex: 1,
-    height: 54,
+    flexBasis: 0,
+    minWidth: 0,
+    maxWidth: 46,
+    height: 48,
+    paddingHorizontal: 0,
+    paddingVertical: 0,
     borderRadius: Layout.radiusMedium,
     borderWidth: 1.5,
     borderColor: SystemColors.separator,
     backgroundColor: SystemColors.secondarySystemBackground,
     textAlign: "center",
-    fontSize: 22,
+    fontSize: 20,
     fontWeight: "700",
     color: SystemColors.label,
   },
