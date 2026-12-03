@@ -1,14 +1,17 @@
 import React, { useMemo, useState } from "react";
 import {
   Alert,
+  KeyboardAvoidingView,
   Modal,
   Platform,
+  ScrollView,
   StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
   View,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import {
   RecordingPresets,
@@ -38,6 +41,7 @@ export default function VoiceRecorderModal({
   onClose,
   onSave,
 }: VoiceRecorderModalProps) {
+  const insets = useSafeAreaInsets();
   const options = useMemo(
     () =>
       Platform.OS === "web"
@@ -153,9 +157,15 @@ export default function VoiceRecorderModal({
       animationType="slide"
       onRequestClose={handleClose}
     >
-      <View style={styles.backdrop}>
-        <View style={styles.sheet}>
-          <View style={styles.header}>
+      <KeyboardAvoidingView behavior="padding" style={styles.backdrop}>
+        <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom + 16, 28) }]}>
+          <ScrollView
+            showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
+            bounces={false}
+            contentContainerStyle={styles.sheetContent}
+          >
+            <View style={styles.header}>
             <View style={styles.titleRow}>
               <View style={styles.iconCircle}>
                 <Ionicons name="mic" size={20} color={Palette.oceanTeal} />
@@ -264,8 +274,9 @@ export default function VoiceRecorderModal({
               </Text>
             </TouchableOpacity>
           )}
+          </ScrollView>
         </View>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }
@@ -285,9 +296,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 22,
     paddingTop: 24,
     paddingBottom: 34,
+    maxHeight: "90%",
     borderTopLeftRadius: 28,
     borderTopRightRadius: 28,
     backgroundColor: Palette.iceWhite,
+  },
+  sheetContent: {
     gap: 12,
   },
   header: {

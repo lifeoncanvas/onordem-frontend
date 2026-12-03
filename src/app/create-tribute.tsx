@@ -317,7 +317,7 @@ export default function CreateTributeScreen() {
   const storyMissing = validationError !== null && mentorName.trim().length > 0 && !story.trim();
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={["top", "bottom"]}>
+    <SafeAreaView style={styles.safeArea} edges={["top"]}>
       <StatusBar barStyle="light-content" />
 
       {/* Navigation bar */}
@@ -344,7 +344,7 @@ export default function CreateTributeScreen() {
       </View>
 
       <KeyboardAvoidingView
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
+        behavior="padding"
         style={styles.flex}
       >
         <Animated.View style={[styles.flex, { opacity: entranceFade }]}>

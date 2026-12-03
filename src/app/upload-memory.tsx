@@ -217,7 +217,7 @@ export default function UploadMemoryScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea} edges={["top", "bottom"]}>
-      <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+      <KeyboardAvoidingView style={styles.flex} behavior="padding">
         {/* Navigation bar: Cancel · title · Save */}
         <View style={styles.navBar}>
           <Pressable onPress={close} style={styles.navButton} accessibilityRole="button">

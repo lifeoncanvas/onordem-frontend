@@ -19,7 +19,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 
@@ -50,6 +50,7 @@ function useAppearancePreference(): AppearancePreference {
 }
 
 export default function SettingsScreen() {
+  const insets = useSafeAreaInsets();
   const t = useT();
   const language = useLanguage();
   const appearance = useAppearancePreference();
@@ -173,7 +174,13 @@ export default function SettingsScreen() {
         <View style={styles.navButton} />
       </View>
 
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        contentContainerStyle={[
+          styles.content,
+          { paddingBottom: Math.max(insets.bottom + 24, 48) },
+        ]}
+        showsVerticalScrollIndicator={false}
+      >
         {/* Appearance */}
         <Text style={styles.groupTitle}>{t("settings.appearance")}</Text>
         <View style={styles.group} accessibilityRole="radiogroup" accessibilityLabel={t("settings.appearance")}>
@@ -564,11 +571,18 @@ function SettingsSheet({
   closeLabel: string;
   children: React.ReactNode;
 }) {
+  const insets = useSafeAreaInsets();
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <View style={styles.modalOverlay}>
         <Pressable style={styles.modalBackdrop} onPress={onClose} accessibilityLabel={closeLabel} />
-        <View style={styles.modalSheet} accessibilityViewIsModal>
+        <View
+          style={[
+            styles.modalSheet,
+            { paddingBottom: Math.max(insets.bottom + 16, 24) },
+          ]}
+          accessibilityViewIsModal
+        >
           <View style={styles.modalHandle} />
           <View style={styles.sheetHeader}>
             <View style={{ flex: 1 }}>
@@ -581,7 +595,9 @@ function SettingsSheet({
               <Text style={styles.sheetDoneText}>{closeLabel}</Text>
             </Pressable>
           </View>
-          <View style={styles.sheetGroup}>{children}</View>
+          <ScrollView showsVerticalScrollIndicator={false} bounces={false}>
+            <View style={styles.sheetGroup}>{children}</View>
+          </ScrollView>
         </View>
       </View>
     </Modal>
@@ -657,6 +673,7 @@ const styles = StyleSheet.create({
   modalSheet: {
     width: "100%",
     maxWidth: 600,
+    maxHeight: "88%",
     backgroundColor: SystemColors.systemBackground,
     borderTopLeftRadius: 16,
     borderTopRightRadius: 16,

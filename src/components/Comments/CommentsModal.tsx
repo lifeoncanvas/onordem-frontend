@@ -14,6 +14,7 @@ import {
   View,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AppFonts, Palette } from "@/constants/theme";
 import {
   CommentItem,
@@ -34,6 +35,7 @@ export default function CommentsModal({
   targetTitle = "Comments",
   onClose,
 }: CommentsModalProps) {
+  const insets = useSafeAreaInsets();
   const [comments, setComments] = useState<CommentItem[]>([]);
   const [inputText, setInputText] = useState("");
   const [replyingTo, setReplyingTo] = useState<CommentItem | null>(null);
@@ -230,11 +232,11 @@ export default function CommentsModal({
   return (
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
       <KeyboardAvoidingView
-        behavior={Platform.OS === "ios" ? "padding" : "height"}
+        behavior="padding"
         style={styles.overlay}
       >
         <Pressable style={styles.backdrop} onPress={onClose} />
-        <View style={styles.modalSheet}>
+        <View style={[styles.modalSheet, { paddingBottom: Math.max(insets.bottom + 10, 16) }]}>
           {/* Header */}
           <View style={styles.sheetHeader}>
             <View style={styles.sheetHandle} />

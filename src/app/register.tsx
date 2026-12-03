@@ -8,11 +8,11 @@ import {
   StatusBar,
   Image,
   KeyboardAvoidingView,
-  Platform,
   ScrollView,
   ActivityIndicator,
   Alert,
   Modal,
+  useWindowDimensions,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { router } from "expo-router";
@@ -27,6 +27,8 @@ type Step = "FORM" | "OTP";
 
 export default function Register() {
   const insets = useSafeAreaInsets();
+  const { height: windowHeight } = useWindowDimensions();
+  const isCompactHeight = windowHeight < 780;
   const [step, setStep] = useState<Step>("FORM");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -374,15 +376,15 @@ export default function Register() {
       <StatusBar barStyle="light-content" translucent backgroundColor="transparent" />
 
       <KeyboardAvoidingView
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
+        behavior="padding"
         style={styles.flex}
       >
         <ScrollView
           contentContainerStyle={[
             styles.scrollContent,
             {
-              paddingTop: Math.max(insets.top + 16, 32),
-              paddingBottom: Math.max(insets.bottom + 16, 32),
+              paddingTop: Math.max(insets.top + (isCompactHeight ? 8 : 16), isCompactHeight ? 16 : 32),
+              paddingBottom: Math.max(insets.bottom + 16, isCompactHeight ? 24 : 32),
             },
           ]}
           showsVerticalScrollIndicator={false}
@@ -537,17 +539,17 @@ export default function Register() {
           ) : (
             <View style={styles.container}>
               {/* Brand Logo */}
-              <View style={styles.logoWrapper}>
+              <View style={[styles.logoWrapper, isCompactHeight && styles.logoWrapperCompact]}>
                 <Image
                   source={require("../../assets/images/login-logo-clean.png")}
-                  style={styles.logoImage}
+                  style={[styles.logoImage, isCompactHeight && styles.logoImageCompact]}
                   resizeMode="contain"
                 />
               </View>
 
               <Text style={styles.title} accessibilityRole="header">Create Account</Text>
 
-              <Text style={styles.subtitle}>
+              <Text style={[styles.subtitle, isCompactHeight && styles.subtitleCompact]}>
                 Start remembering and celebrating the people who shaped your journey.
               </Text>
 
@@ -652,7 +654,7 @@ export default function Register() {
                   </TouchableOpacity>
                 </View>
               </View>
-              <Text style={styles.fieldFooter}>
+              <Text style={[styles.fieldFooter, isCompactHeight && styles.fieldFooterCompact]}>
                 Use at least 8 characters. Include a country code with your phone number.
               </Text>
 
@@ -675,7 +677,7 @@ export default function Register() {
               </TouchableOpacity>
 
               {/* Divider OR */}
-              <View style={styles.dividerRow}>
+              <View style={[styles.dividerRow, isCompactHeight && styles.dividerRowCompact]}>
                 <View style={styles.dividerLine} />
                 <Text style={styles.dividerText}>or</Text>
                 <View style={styles.dividerLine} />
@@ -720,8 +722,20 @@ export default function Register() {
             animationType="fade"
             onRequestClose={() => setShowGoogleModal(false)}
           >
-            <View style={styles.modalOverlay}>
-              <View style={styles.googleModalContent}>
+            <KeyboardAvoidingView
+              behavior="padding"
+              style={styles.modalOverlay}
+            >
+              <ScrollView
+                contentContainerStyle={[
+                  styles.modalScrollContent,
+                  { paddingBottom: Math.max(insets.bottom + 12, 20) },
+                ]}
+                keyboardShouldPersistTaps="handled"
+                showsVerticalScrollIndicator={false}
+                bounces={false}
+              >
+                <View style={styles.googleModalContent}>
                 <View style={styles.googleModalHeader}>
                   <GoogleLogo size={32} />
                   <Text style={styles.googleModalTitle}>Sign up with Google</Text>
@@ -778,8 +792,9 @@ export default function Register() {
                 >
                   <Text style={styles.googleCancelText}>Cancel</Text>
                 </TouchableOpacity>
-              </View>
-            </View>
+                </View>
+              </ScrollView>
+            </KeyboardAvoidingView>
           </Modal>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -822,9 +837,16 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginBottom: 20,
   },
+  logoWrapperCompact: {
+    marginBottom: 10,
+  },
   logoImage: {
     width: 64,
     height: 64,
+  },
+  logoImageCompact: {
+    width: 52,
+    height: 52,
   },
   title: {
     ...TextStyles.largeTitle,
@@ -835,6 +857,9 @@ const styles = StyleSheet.create({
     ...TextStyles.body,
     color: SystemColors.secondaryLabel,
     marginBottom: 24,
+  },
+  subtitleCompact: {
+    marginBottom: 14,
   },
   errorContainer: {
     flexDirection: "row",
@@ -913,6 +938,9 @@ const styles = StyleSheet.create({
     marginTop: 8,
     marginHorizontal: 16,
     marginBottom: 24,
+  },
+  fieldFooterCompact: {
+    marginBottom: 14,
   },
   button: {
     backgroundColor: SystemColors.label,
@@ -1056,6 +1084,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginVertical: 14,
   },
+  dividerRowCompact: {
+    marginVertical: 10,
+  },
   dividerLine: {
     flex: 1,
     height: StyleSheet.hairlineWidth,
@@ -1093,6 +1124,9 @@ const styles = StyleSheet.create({
   modalOverlay: {
     flex: 1,
     backgroundColor: "rgba(0, 0, 0, 0.75)",
+  },
+  modalScrollContent: {
+    flexGrow: 1,
     justifyContent: "center",
     alignItems: "center",
     padding: 20,

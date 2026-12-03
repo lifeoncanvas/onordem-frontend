@@ -187,7 +187,7 @@ export default function AddMemoryModal({
             <ScrollView
               style={styles.gridScroll}
               showsVerticalScrollIndicator={false}
-              contentContainerStyle={[styles.gridContent, { paddingBottom: Math.max(insets.bottom + 24, 44) }]}
+              contentContainerStyle={styles.gridContent}
             >
               {/* Upload photos & videos */}
               <TouchableOpacity
@@ -417,7 +417,7 @@ const styles = StyleSheet.create({
   card: {
     width: "48%",
     flexGrow: 1,
-    minWidth: 140,
+    minWidth: 130,
     borderRadius: 20,
     padding: 14,
     boxShadow: "0px 2px 8px rgba(0, 0, 0, 0.07)",

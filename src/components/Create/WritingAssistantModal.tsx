@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import {
   Alert,
+  KeyboardAvoidingView,
   Modal,
   Platform,
   ScrollView,
@@ -11,6 +12,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { AppFonts, Palette } from "@/constants/theme";
 
@@ -37,6 +39,7 @@ export default function WritingAssistantModal({
   onApplyText,
   mentorName,
 }: WritingAssistantProps) {
+  const insets = useSafeAreaInsets();
   const [autoCorrect, setAutoCorrect] = useState(true);
   const [activeTab, setActiveTab] = useState<"tools" | "question">("tools");
   const [questionInput, setQuestionInput] = useState("");
@@ -144,8 +147,8 @@ export default function WritingAssistantModal({
 
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <View style={styles.backdrop}>
-        <View style={styles.sheet}>
+      <KeyboardAvoidingView behavior="padding" style={styles.backdrop}>
+        <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom + 12, 24) }]}>
           {/* Handle indicator */}
           <View style={styles.handle} />
 
@@ -335,7 +338,7 @@ export default function WritingAssistantModal({
             )}
           </ScrollView>
         </View>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }

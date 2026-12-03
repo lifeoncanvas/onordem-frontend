@@ -7,7 +7,7 @@ import {
   Text,
   View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 
@@ -18,6 +18,7 @@ import { memoryService } from "@/services/memoryService";
 import type { WallItem } from "@/types/memoryWall";
 
 export default function JourneyTimelineScreen() {
+  const insets = useSafeAreaInsets();
   const [items, setItems] = useState<WallItem[]>(() =>
     memoryService.getAllMemories()
   );
@@ -43,7 +44,10 @@ export default function JourneyTimelineScreen() {
       <StatusBar barStyle="light-content" backgroundColor={Palette.deepTeal} />
       <ScrollView
         style={styles.scroll}
-        contentContainerStyle={styles.content}
+        contentContainerStyle={[
+          styles.content,
+          { paddingBottom: Math.max(insets.bottom + 24, 32) },
+        ]}
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.header}>

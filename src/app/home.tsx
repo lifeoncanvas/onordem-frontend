@@ -3,6 +3,7 @@ import {
   Alert,
   Animated,
   Image,
+  KeyboardAvoidingView,
   ScrollView,
   StatusBar,
   StyleSheet,
@@ -13,7 +14,7 @@ import {
   useWindowDimensions,
   Platform,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
@@ -212,6 +213,7 @@ export default function HomeScreen() {
   );
   const [profile, setProfile] = useState<UserProfile>(() => userProfileService.getProfile());
   const [homeSearch, setHomeSearch] = useState("");
+  const insets = useSafeAreaInsets();
   const { width: windowWidth } = useWindowDimensions();
   const isBrowser = useIsBrowser();
   const { openQrModal } = useQrModal();
@@ -485,11 +487,13 @@ export default function HomeScreen() {
       {/* Pure Cloud Canvas */}
       <View style={styles.paperCanvas} />
 
-      <Animated.View style={[styles.mainContainer, { opacity: fadeAnim }]}>
-        <ScrollView
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={styles.scrollContent}
-        >
+      <KeyboardAvoidingView style={styles.mainContainer} behavior="padding">
+        <Animated.View style={[styles.mainContainer, { opacity: fadeAnim }]}>
+          <ScrollView
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={styles.scrollContent}
+            keyboardShouldPersistTaps="handled"
+          >
           <View style={styles.welcomeRow}>
             <View style={styles.welcomeCopy}>
               <Text style={styles.welcomeTitle} accessibilityRole="header">
@@ -980,9 +984,10 @@ export default function HomeScreen() {
           )}
 
           {/* Extra Bottom Padding for floating nav */}
-          <View style={{ height: 110 }} />
+          <View style={{ height: Math.max(insets.bottom + 72, 110) }} />
         </ScrollView>
-      </Animated.View>
+        </Animated.View>
+      </KeyboardAvoidingView>
 
       {/* Floating Bottom Navigation Bar */}
       <BottomNavigation

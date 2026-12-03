@@ -10,7 +10,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 
@@ -50,6 +50,7 @@ const CATEGORY_FILTER_TABS: WallFilterTab[] = [
   { key: "life", label: "Life", icon: "leaf-outline", color: Palette.accentPink },];
 
 export default function MemoryWallScreen() {
+  const insets = useSafeAreaInsets();
   const [activeFilter, setActiveFilter] = useState<WallCategory>("all");
   const [items, setItems] = useState<WallItem[]>(() => memoryService.getAllMemories());
   const [mentors, setMentors] = useState<WallMentorProfile[]>(() =>
@@ -303,7 +304,10 @@ export default function MemoryWallScreen() {
 
       <ScrollView
         style={styles.scroll}
-        contentContainerStyle={[styles.content, { paddingBottom: BottomTabInset + 80 }]}
+        contentContainerStyle={[
+          styles.content,
+          { paddingBottom: Math.max(insets.bottom + 80, BottomTabInset + 80) },
+        ]}
         showsVerticalScrollIndicator={false}
       >
         {/* Header (Image 1) */}

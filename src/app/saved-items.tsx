@@ -13,7 +13,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import { router, useLocalSearchParams } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
@@ -30,6 +30,7 @@ import type { WallItem } from "@/types/memoryWall";
 type TabFilter = "all" | "memories" | "lessons" | "stories";
 
 export default function SavedItemsScreen() {
+  const insets = useSafeAreaInsets();
   const { section } = useLocalSearchParams<{ section?: string }>();
   const [items, setItems] = useState<WallItem[]>(() => getUserItems());
   const [stories, setStories] = useState<Story[]>([]);
@@ -696,7 +697,7 @@ export default function SavedItemsScreen() {
           </>
         )}
         {/* Extra Bottom Padding for floating nav */}
-        <View style={{ height: 110 }} />
+        <View style={{ height: Math.max(insets.bottom + 72, 110) }} />
       </ScrollView>
 
       {/* Floating Bottom Navigation Bar (Active: Saved) */}

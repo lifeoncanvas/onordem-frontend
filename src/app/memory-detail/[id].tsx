@@ -3,6 +3,7 @@ import {
   Alert,
   Dimensions,
   Image,
+  KeyboardAvoidingView,
   Modal,
   Platform,
   ScrollView,
@@ -14,7 +15,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { router, useLocalSearchParams } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 
@@ -42,6 +43,7 @@ function isSampleVoiceMemory(item: WallItem): boolean {
 }
 
 export default function MemoryDetailScreen() {
+  const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
 
   const [item, setItem] = useState<WallItem | undefined>(() =>
@@ -420,7 +422,10 @@ export default function MemoryDetailScreen() {
 
       <ScrollView
         style={styles.scroll}
-        contentContainerStyle={[styles.scrollContent, { paddingBottom: BottomTabInset + 60 }]}
+        contentContainerStyle={[
+          styles.scrollContent,
+          { paddingBottom: Math.max(insets.bottom + 84, BottomTabInset + 60) },
+        ]}
         showsVerticalScrollIndicator={false}
       >
         {/* ── 1. Memory Cover (Editorial Framing) ── */}
@@ -662,27 +667,29 @@ export default function MemoryDetailScreen() {
 
         {/* Return Button at End of Keepsake */}
         <View style={styles.bottomActionsArea}>
-          <TouchableOpacity
-            style={styles.returnWallBtn}
-            onPress={handleBack}
-            activeOpacity={0.8}
-            accessibilityRole="button"
-            accessibilityLabel="Return to Memory Wall"
-          >
-            <Ionicons name="arrow-back" size={18} color={Palette.deepTeal} />
-            <Text style={styles.returnWallText}>Return to Memory Wall</Text>
-          </TouchableOpacity>
+          <View style={styles.bottomActionsRow}>
+            <TouchableOpacity
+              style={styles.returnWallBtn}
+              onPress={handleBack}
+              activeOpacity={0.8}
+              accessibilityRole="button"
+              accessibilityLabel="Return to Memory Wall"
+            >
+              <Ionicons name="arrow-back" size={18} color={Palette.deepTeal} />
+              <Text style={styles.returnWallText}>Return to Memory Wall</Text>
+            </TouchableOpacity>
 
-          <TouchableOpacity
-            style={styles.shareBottomBtn}
-            onPress={handleShare}
-            activeOpacity={0.8}
-            accessibilityRole="button"
-            accessibilityLabel="Share this appreciation card"
-          >
-            <Ionicons name="share-social-outline" size={18} color={Palette.pureWhite} />
-            <Text style={styles.shareBottomText}>Share Memory</Text>
-          </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.shareBottomBtn}
+              onPress={handleShare}
+              activeOpacity={0.8}
+              accessibilityRole="button"
+              accessibilityLabel="Share this appreciation card"
+            >
+              <Ionicons name="share-social-outline" size={18} color={Palette.pureWhite} />
+              <Text style={styles.shareBottomText}>Share Memory</Text>
+            </TouchableOpacity>
+          </View>
 
           <TouchableOpacity
             style={styles.deleteBottomBtn}
@@ -721,20 +728,26 @@ export default function MemoryDetailScreen() {
       {/* ── In-Place Edit Modal ── */}
       <Modal visible={isEditModalVisible} animationType="slide" transparent>
         <SafeAreaView style={styles.editModalContainer} edges={["top", "bottom"]}>
-          <View style={styles.editModalHeader}>
-            <TouchableOpacity
-              onPress={() => setIsEditModalVisible(false)}
-              style={styles.editModalCancel}
-            >
-              <Text style={styles.editModalCancelText}>Cancel</Text>
-            </TouchableOpacity>
-            <Text style={styles.editModalTitle}>Edit Memory</Text>
-            <TouchableOpacity onPress={handleSaveEdit} style={styles.editModalSave}>
-              <Text style={styles.editModalSaveText}>Save</Text>
-            </TouchableOpacity>
-          </View>
+          <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
+            <View style={styles.editModalHeader}>
+              <TouchableOpacity
+                onPress={() => setIsEditModalVisible(false)}
+                style={styles.editModalCancel}
+              >
+                <Text style={styles.editModalCancelText}>Cancel</Text>
+              </TouchableOpacity>
+              <Text style={styles.editModalTitle}>Edit Memory</Text>
+              <TouchableOpacity onPress={handleSaveEdit} style={styles.editModalSave}>
+                <Text style={styles.editModalSaveText}>Save</Text>
+              </TouchableOpacity>
+            </View>
 
-          <ScrollView style={styles.editModalScroll} showsVerticalScrollIndicator={false}>
+            <ScrollView
+              style={styles.editModalScroll}
+              contentContainerStyle={{ paddingBottom: Math.max(insets.bottom + 24, 36) }}
+              keyboardShouldPersistTaps="handled"
+              showsVerticalScrollIndicator={false}
+            >
             <Text style={styles.editLabel}>Title</Text>
             <TextInput
               style={styles.editInput}
@@ -774,7 +787,8 @@ export default function MemoryDetailScreen() {
               placeholderTextColor={Palette.textMuted}
               multiline
             />
-          </ScrollView>
+            </ScrollView>
+          </KeyboardAvoidingView>
         </SafeAreaView>
       </Modal>
 
@@ -1260,11 +1274,14 @@ const styles = StyleSheet.create({
 
   // Bottom Area
   bottomActionsArea: {
-    flexDirection: "row",
     gap: 12,
     marginHorizontal: 16,
     marginTop: 32,
     marginBottom: 20,
+  },
+  bottomActionsRow: {
+    flexDirection: "row",
+    gap: 12,
   },
   returnWallBtn: {
     flex: 1,
@@ -1309,7 +1326,6 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(239, 68, 68, 0.12)",
     borderWidth: 1,
     borderColor: "rgba(239, 68, 68, 0.35)",
-    marginTop: 12,
   },
   deleteBottomText: {
     fontSize: 14,

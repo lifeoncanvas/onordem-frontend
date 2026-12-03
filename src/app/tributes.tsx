@@ -8,7 +8,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 
@@ -19,6 +19,7 @@ import { tributeDraftService } from "@/services/tributeDraftService";
 import type { WallTribute } from "@/types/memoryWall";
 
 export default function TributesScreen() {
+  const insets = useSafeAreaInsets();
   const [tributes, setTributes] = useState<WallTribute[]>(getSavedTributes);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
@@ -80,7 +81,12 @@ export default function TributesScreen() {
         <View style={styles.headerIcon} />
       </View>
 
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView
+        contentContainerStyle={[
+          styles.content,
+          { paddingBottom: Math.max(insets.bottom + 24, 32) },
+        ]}
+      >
         <Text style={styles.intro}>
           Stories of the people whose care became part of your own.
         </Text>

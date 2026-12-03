@@ -261,7 +261,7 @@ export default function ForgotPasswordScreen() {
       <View style={styles.ambientAura} />
 
       <KeyboardAvoidingView
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
+        behavior="padding"
         style={styles.keyboardAvoid}
       >
         <ScrollView
@@ -683,7 +683,7 @@ export default function ForgotPasswordScreen() {
         animationType="fade"
         onRequestClose={() => router.replace("/login")}
       >
-        <View style={styles.modalOverlay}>
+        <View style={[styles.modalOverlay, { paddingBottom: Math.max(insets.bottom + 16, 24) }]}>
           <View style={styles.modalCard}>
             <View style={styles.modalIconCircle}>
               <Ionicons name="checkmark" size={38} color={THEME.primary} />
@@ -770,7 +770,7 @@ const styles = StyleSheet.create({
     width: "100%",
     maxWidth: 420,
     alignSelf: "center",
-    flex: 1,
+    flexGrow: 1,
     justifyContent: "space-between",
   },
   stepWrapper: {

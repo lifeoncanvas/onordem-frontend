@@ -8,10 +8,10 @@ import {
   StyleSheet,
   StatusBar,
   KeyboardAvoidingView,
-  Platform,
   ScrollView,
   ActivityIndicator,
   Modal,
+  useWindowDimensions,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { router } from "expo-router";
@@ -25,6 +25,8 @@ import { signInWithGoogle } from "@/services/auth";
 
 export default function Login() {
   const insets = useSafeAreaInsets();
+  const { height: windowHeight } = useWindowDimensions();
+  const isCompactHeight = windowHeight < 760;
   const [usernameOrEmail, setUsernameOrEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -136,15 +138,16 @@ export default function Login() {
       <StatusBar barStyle="light-content" translucent backgroundColor="transparent" />
 
       <KeyboardAvoidingView
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
+        behavior="padding"
         style={styles.keyboardView}
       >
         <ScrollView
           contentContainerStyle={[
             styles.scrollContent,
+            isCompactHeight && styles.scrollContentCompact,
             {
-              paddingTop: Math.max(insets.top + 16, 32),
-              paddingBottom: Math.max(insets.bottom + 16, 32),
+              paddingTop: Math.max(insets.top + (isCompactHeight ? 8 : 16), isCompactHeight ? 16 : 32),
+              paddingBottom: Math.max(insets.bottom + 16, isCompactHeight ? 24 : 32),
             },
           ]}
           showsVerticalScrollIndicator={false}
@@ -152,11 +155,11 @@ export default function Login() {
           keyboardShouldPersistTaps="handled"
         >
           {/* Header / Logo Section */}
-          <View style={styles.headerSection}>
-            <View style={styles.logoContainer}>
+          <View style={[styles.headerSection, isCompactHeight && styles.headerSectionCompact]}>
+            <View style={[styles.logoContainer, isCompactHeight && styles.logoContainerCompact]}>
               <Image
                 source={require("../../assets/images/logo_transparent.png")}
-                style={styles.logoImage}
+                style={[styles.logoImage, isCompactHeight && styles.logoImageCompact]}
                 resizeMode="contain"
               />
             </View>
@@ -274,7 +277,7 @@ export default function Login() {
             </TouchableOpacity>
 
             {/* Divider OR */}
-            <View style={styles.dividerRow}>
+            <View style={[styles.dividerRow, isCompactHeight && styles.dividerRowCompact]}>
               <View style={styles.dividerLine} />
               <Text style={styles.dividerText}>or</Text>
               <View style={styles.dividerLine} />
@@ -300,7 +303,7 @@ export default function Login() {
             </TouchableOpacity>
 
             {/* Don't have an account link */}
-            <View style={styles.registerRow}>
+            <View style={[styles.registerRow, isCompactHeight && styles.registerRowCompact]}>
               <Text style={styles.registerPrompt}>Don&apos;t have an account? </Text>
               <TouchableOpacity
                 activeOpacity={0.6}
@@ -319,8 +322,20 @@ export default function Login() {
               animationType="fade"
               onRequestClose={() => setShowGoogleModal(false)}
             >
-              <View style={styles.modalOverlay}>
-                <View style={styles.googleModalContent}>
+              <KeyboardAvoidingView
+                behavior="padding"
+                style={styles.modalOverlay}
+              >
+                <ScrollView
+                  contentContainerStyle={[
+                    styles.modalScrollContent,
+                    { paddingBottom: Math.max(insets.bottom + 12, 20) },
+                  ]}
+                  keyboardShouldPersistTaps="handled"
+                  showsVerticalScrollIndicator={false}
+                  bounces={false}
+                >
+                  <View style={styles.googleModalContent}>
                   <View style={styles.googleModalHeader}>
                     <GoogleLogo size={32} />
                     <Text style={styles.googleModalTitle}>Sign in with Google</Text>
@@ -377,8 +392,9 @@ export default function Login() {
                   >
                     <Text style={styles.googleCancelText}>Cancel</Text>
                   </TouchableOpacity>
-                </View>
-              </View>
+                  </View>
+                </ScrollView>
+              </KeyboardAvoidingView>
             </Modal>
           </View>
         </ScrollView>
@@ -391,7 +407,6 @@ const styles = StyleSheet.create({
   background: {
     flex: 1,
     width: "100%",
-    height: "100%",
     backgroundColor: SystemColors.systemBackground,
   },
   keyboardView: {
@@ -402,20 +417,33 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     paddingHorizontal: Layout.marginWide,
   },
+  scrollContentCompact: {
+    justifyContent: "flex-start",
+  },
 
   /* Header */
   headerSection: {
     alignItems: "center",
     marginBottom: 32,
   },
+  headerSectionCompact: {
+    marginBottom: 18,
+  },
   logoContainer: {
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 20,
   },
+  logoContainerCompact: {
+    marginBottom: 10,
+  },
   logoImage: {
     width: 72,
     height: 72,
+  },
+  logoImageCompact: {
+    width: 56,
+    height: 56,
   },
   title: {
     ...TextStyles.largeTitle,
@@ -517,6 +545,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginTop: 16,
   },
+  registerRowCompact: {
+    marginTop: 10,
+  },
   registerPrompt: {
     ...TextStyles.subheadline,
     color: SystemColors.secondaryLabel,
@@ -537,6 +568,9 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     marginVertical: 18,
+  },
+  dividerRowCompact: {
+    marginVertical: 12,
   },
   dividerLine: {
     flex: 1,
@@ -576,6 +610,9 @@ const styles = StyleSheet.create({
   modalOverlay: {
     flex: 1,
     backgroundColor: "rgba(0, 0, 0, 0.75)",
+  },
+  modalScrollContent: {
+    flexGrow: 1,
     justifyContent: "center",
     alignItems: "center",
     padding: 20,

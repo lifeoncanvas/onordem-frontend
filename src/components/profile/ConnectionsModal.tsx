@@ -9,6 +9,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import {
   FlatList,
+  KeyboardAvoidingView,
   Modal,
   Platform,
   Pressable,
@@ -17,6 +18,7 @@ import {
   TextInput,
   View,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Image } from "expo-image";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
@@ -70,6 +72,7 @@ export default function ConnectionsModal({
   onClose,
   onConnectionsChanged,
 }: ConnectionsModalProps) {
+  const insets = useSafeAreaInsets();
   const t = useT();
   const [activeTab, setActiveTab] = useState<ConnectionsTab>(initialTab);
   const [query, setQuery] = useState("");
@@ -180,14 +183,20 @@ export default function ConnectionsModal({
 
   return (
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
-      <View style={styles.overlay}>
+      <KeyboardAvoidingView behavior="padding" style={styles.overlay}>
         <Pressable
           style={styles.backdrop}
           onPress={onClose}
           accessibilityRole="button"
           accessibilityLabel="Close connections"
         />
-        <View style={styles.sheet} accessibilityViewIsModal>
+        <View
+          style={[
+            styles.sheet,
+            { paddingBottom: Math.max(insets.bottom + 10, 16) },
+          ]}
+          accessibilityViewIsModal
+        >
           <View style={styles.grabber} />
 
           {/* Title bar */}
@@ -282,7 +291,7 @@ export default function ConnectionsModal({
             }
           />
         </View>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }

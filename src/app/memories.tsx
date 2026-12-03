@@ -8,7 +8,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 
@@ -18,6 +18,7 @@ import { memoryService } from "@/services/memoryService";
 import type { WallItem, WallMemory } from "@/types/memoryWall";
 
 export default function MemoriesScreen() {
+  const insets = useSafeAreaInsets();
   const [items, setItems] = useState<WallItem[]>(() =>
     memoryService.getUserCreatedItems()
   );
@@ -79,7 +80,12 @@ export default function MemoriesScreen() {
         <View style={styles.headerButton} />
       </View>
 
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView
+        contentContainerStyle={[
+          styles.content,
+          { paddingBottom: Math.max(insets.bottom + 24, 32) },
+        ]}
+      >
         <Text style={styles.intro}>
           Moments and stories you have added to your own archive.
         </Text>

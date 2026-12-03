@@ -3,6 +3,7 @@ import {
   Alert,
   Animated,
   Dimensions,
+  KeyboardAvoidingView,
   Modal,
   Platform,
   ScrollView,
@@ -12,6 +13,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { AppFonts, Palette } from "@/constants/theme";
 import { memoryService } from "@/services/memoryService";
@@ -42,6 +44,7 @@ export default function CreativeVoiceModal({
   voiceNote,
   mode: initialMode = "listen",
 }: CreativeVoiceModalProps) {
+  const insets = useSafeAreaInsets();
   const [activeTab, setActiveTab] = useState<"listen" | "record">(initialMode);
   const [isPlaying, setIsPlaying] = useState(false);
 
@@ -406,7 +409,16 @@ export default function CreativeVoiceModal({
       transparent={false}
       onRequestClose={onClose}
     >
-      <View style={styles.root}>
+      <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
+        <View
+          style={[
+            styles.root,
+            {
+              paddingTop: Math.max(insets.top + 12, 24),
+              paddingBottom: Math.max(insets.bottom + 12, 24),
+            },
+          ]}
+        >
         {/* ── TOP NAV BAR ── */}
         <View style={styles.topBar}>
           <TouchableOpacity
@@ -514,11 +526,15 @@ export default function CreativeVoiceModal({
               </View>
             </View>
 
-            <View style={styles.transcriptSection}>
+            <ScrollView
+              style={styles.transcriptScroll}
+              contentContainerStyle={styles.transcriptSection}
+              showsVerticalScrollIndicator={false}
+            >
               <Text style={styles.transcriptText}>
                 &ldquo;{displayTranscript}&rdquo;
               </Text>
-            </View>
+            </ScrollView>
 
             <View style={styles.bottomDock}>
               <TouchableOpacity
@@ -569,6 +585,7 @@ export default function CreativeVoiceModal({
           <ScrollView
             contentContainerStyle={styles.recordScroll}
             showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
           >
             <View style={styles.statusSection}>
               <Text style={styles.statusLabel}>
@@ -722,7 +739,8 @@ export default function CreativeVoiceModal({
             )}
           </ScrollView>
         )}
-      </View>
+        </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }
@@ -847,12 +865,16 @@ const styles = StyleSheet.create({
     backgroundColor: Palette.accentSky,
     boxShadow: "0px 4px 3px rgba(0, 0, 0, 0.12)",
   },
-  transcriptSection: {
+  transcriptScroll: {
     flex: 1,
+    width: "100%",
+  },
+  transcriptSection: {
+    flexGrow: 1,
     justifyContent: "center",
     alignItems: "center",
     paddingHorizontal: 10,
-    marginVertical: 8,
+    paddingVertical: 8,
   },
   transcriptText: {
     fontSize: 21,

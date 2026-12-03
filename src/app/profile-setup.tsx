@@ -543,10 +543,10 @@ export default function ProfileSetupScreen() {
   const primaryLabel = isLastStep ? "Finish" : "Next";
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={["top", "bottom"]}>
+    <SafeAreaView style={styles.safeArea} edges={["top"]}>
       <KeyboardAvoidingView
         style={styles.flex}
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
+        behavior="padding"
       >
         {/* Top bar: back · progress · skip */}
         <View style={styles.topBar}>

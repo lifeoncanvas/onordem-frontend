@@ -12,7 +12,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 
@@ -32,6 +32,7 @@ import type { WallItem } from "@/types/memoryWall";
 import { useT } from "@/i18n";
 
 export default function ProfileScreen() {
+  const insets = useSafeAreaInsets();
   const t = useT();
   const [profile, setProfile] = useState<UserProfile>(() =>
     userProfileService.getProfile()
@@ -169,7 +170,10 @@ export default function ProfileScreen() {
       </View>
 
       <ScrollView
-        contentContainerStyle={styles.content}
+        contentContainerStyle={[
+          styles.content,
+          { paddingBottom: Math.max(insets.bottom + 88, 130) },
+        ]}
         showsVerticalScrollIndicator={false}
       >
         {loadError && (
@@ -383,7 +387,12 @@ export default function ProfileScreen() {
           activeOpacity={1}
           onPress={() => setSelectedPost(null)}
         >
-          <View style={styles.actionSheetCard}>
+          <View
+            style={[
+              styles.actionSheetCard,
+              { paddingBottom: Math.max(insets.bottom + 16, 32) },
+            ]}
+          >
             <View style={styles.sheetHandle} />
             <Text style={styles.actionSheetTitle} numberOfLines={1}>
               {selectedPost?.title || "Post Options"}
@@ -534,12 +543,13 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: 6,
     minHeight: 40,
+    paddingHorizontal: 8,
     borderRadius: Layout.radiusSmall,
     alignItems: "center",
     justifyContent: "center",
     backgroundColor: SystemColors.tertiarySystemBackground,
   },
-  igButtonText: { ...TextStyles.subheadline, fontFamily: AppFonts.body, fontWeight: "600", color: SystemColors.label },
+  igButtonText: { ...TextStyles.subheadline, fontFamily: AppFonts.body, fontWeight: "600", color: SystemColors.label, flexShrink: 1 },
   igIconButton: {
     width: 44,
     minHeight: 40,

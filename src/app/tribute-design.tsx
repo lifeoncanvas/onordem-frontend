@@ -11,7 +11,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { router, useLocalSearchParams } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 
@@ -47,6 +47,7 @@ const APPRECIATION_HEADINGS = [
 ];
 
 export default function TributeDesignScreen() {
+  const insets = useSafeAreaInsets();
   const params = useLocalSearchParams<{
     id?: string;
     name?: string;
@@ -301,7 +302,7 @@ export default function TributeDesignScreen() {
       <StatusBar barStyle="light-content" backgroundColor={Palette.iceWhite} />
 
       <KeyboardAvoidingView
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
+        behavior="padding"
         style={styles.keyboardContainer}
       >
         <Animated.View style={[styles.mainContainer, { opacity: entranceFade }]}>
@@ -455,7 +456,7 @@ export default function TributeDesignScreen() {
               </TouchableOpacity>
             </View>
 
-            <View style={{ height: 115 }} />
+            <View style={{ height: Math.max(insets.bottom + 72, 115) }} />
           </ScrollView>
         </Animated.View>
       </KeyboardAvoidingView>
@@ -605,7 +606,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "rgba(236, 143, 62, 0.35)",
   },
-  btnTextCol: {},
+  btnTextCol: { flex: 1, paddingRight: 10 },
   previewTributeBtnLabel: {
     fontSize: 16,
     fontWeight: "800",

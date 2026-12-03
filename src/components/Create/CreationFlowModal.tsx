@@ -3,7 +3,6 @@ import {
   Alert,
   KeyboardAvoidingView,
   Modal,
-  Platform,
   ScrollView,
   StyleSheet,
   Text,
@@ -13,6 +12,7 @@ import {
   View,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Palette } from "@/constants/theme";
 import {
   CreationDraft,
@@ -49,6 +49,7 @@ function StudioSheetContent({
   onSaveDraft,
   onPublish,
 }: StudioSheetContentProps) {
+  const insets = useSafeAreaInsets();
   const [mentorName, setMentorName] = useState(
     initialDraft?.formData?.mentorName ?? initialDraft?.mentorName ?? ""
   );
@@ -121,7 +122,7 @@ function StudioSheetContent({
       <View style={styles.backdrop}>
         <TouchableWithoutFeedback>
           <KeyboardAvoidingView
-            behavior={Platform.OS === "ios" ? "padding" : undefined}
+            behavior="padding"
             style={styles.keyboardWrap}
           >
             <View style={styles.sheetContainer}>
@@ -351,7 +352,12 @@ function StudioSheetContent({
               </ScrollView>
 
               {/* Bottom Studio Action Bar */}
-              <View style={styles.modalActionBar}>
+              <View
+                style={[
+                  styles.modalActionBar,
+                  { paddingBottom: Math.max(insets.bottom + 10, 16) },
+                ]}
+              >
                 <TouchableOpacity
                   onPress={handleSaveDraft}
                   activeOpacity={0.75}

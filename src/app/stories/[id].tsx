@@ -2,6 +2,7 @@ import React, { useMemo, useState } from "react";
 import {
   Alert,
   Image,
+  KeyboardAvoidingView,
   ScrollView,
   Share,
   StatusBar,
@@ -538,7 +539,7 @@ export default function StoryDetailScreen() {
         </View>
 
         {/* Extra Bottom Padding for floating nav bar */}
-        <View style={{ height: 110 }} />
+        <View style={{ height: Math.max(insets.bottom + 72, 110) }} />
       </ScrollView>
 
       {/* ======================================================== */}
@@ -559,7 +560,7 @@ export default function StoryDetailScreen() {
       {/* EXPRESS GRATITUDE MODAL                                  */}
       {/* ======================================================== */}
       {showGratitudeModal && (
-        <View style={styles.modalOverlay}>
+        <KeyboardAvoidingView behavior="padding" style={styles.modalOverlay}>
           <View
             style={[
               styles.modalSheet,
@@ -582,57 +583,63 @@ export default function StoryDetailScreen() {
               </TouchableOpacity>
             </View>
 
-            <Text style={styles.modalHeading}>Express Your Gratitude</Text>
-            <Text style={styles.modalSubtitle}>
-              Send an appreciation message to the teacher, mentor, or friend who shaped your path.
-            </Text>
+            <ScrollView
+              showsVerticalScrollIndicator={false}
+              keyboardShouldPersistTaps="handled"
+              bounces={false}
+            >
+              <Text style={styles.modalHeading}>Express Your Gratitude</Text>
+              <Text style={styles.modalSubtitle}>
+                Send an appreciation message to the teacher, mentor, or friend who shaped your path.
+              </Text>
 
-            {hasSentGratitude ? (
-              <View style={styles.modalSuccessBox}>
-                <Ionicons name="checkmark-circle" size={36} color={Palette.oceanTeal} />
-                <Text style={styles.modalSuccessTitle}>Appreciation Saved</Text>
-                <Text style={styles.modalSuccessText}>
-                  Your message has been saved to your appreciation collection.
-                </Text>
-              </View>
-            ) : (
-              <View style={styles.modalForm}>
-                <Text style={styles.modalInputLabel}>Mentor&apos;s Name</Text>
-                <TextInput
-                  value={mentorNameInput}
-                  onChangeText={setMentorNameInput}
-                  placeholder="e.g. Mr. Harrison, Coach Alvarez..."
-                  placeholderTextColor={Palette.textMuted}
-                  style={styles.modalTextInput}
-                />
+              {hasSentGratitude ? (
+                <View style={styles.modalSuccessBox}>
+                  <Ionicons name="checkmark-circle" size={36} color={Palette.oceanTeal} />
+                  <Text style={styles.modalSuccessTitle}>Appreciation Saved</Text>
+                  <Text style={styles.modalSuccessText}>
+                    Your message has been saved to your appreciation collection.
+                  </Text>
+                </View>
+              ) : (
+                <View style={styles.modalForm}>
+                  <Text style={styles.modalInputLabel}>Mentor&apos;s Name</Text>
+                  <TextInput
+                    value={mentorNameInput}
+                    onChangeText={setMentorNameInput}
+                    placeholder="e.g. Mr. Harrison, Coach Alvarez..."
+                    placeholderTextColor={Palette.textMuted}
+                    style={styles.modalTextInput}
+                  />
 
-                <Text style={styles.modalInputLabel}>Your Message of Thanks</Text>
-                <TextInput
-                  value={gratitudeNoteInput}
-                  onChangeText={setGratitudeNoteInput}
-                  placeholder="Write the words you've always wanted to say..."
-                  placeholderTextColor={Palette.textMuted}
-                  multiline
-                  style={styles.modalTextArea}
-                />
+                  <Text style={styles.modalInputLabel}>Your Message of Thanks</Text>
+                  <TextInput
+                    value={gratitudeNoteInput}
+                    onChangeText={setGratitudeNoteInput}
+                    placeholder="Write the words you've always wanted to say..."
+                    placeholderTextColor={Palette.textMuted}
+                    multiline
+                    style={styles.modalTextArea}
+                  />
 
-                <TouchableOpacity
-                  onPress={handleSendGratitude}
-                  activeOpacity={0.88}
-                  style={[
-                    styles.modalSendBtn,
-                    (!mentorNameInput.trim() || !gratitudeNoteInput.trim()) &&
-                      styles.modalSendBtnDisabled,
-                  ]}
-                  disabled={!mentorNameInput.trim() || !gratitudeNoteInput.trim()}
-                >
-                  <Ionicons name="send" size={15} color={Palette.pureWhite} />
-                  <Text style={styles.modalSendBtnText}>Save Appreciation</Text>
-                </TouchableOpacity>
-              </View>
-            )}
+                  <TouchableOpacity
+                    onPress={handleSendGratitude}
+                    activeOpacity={0.88}
+                    style={[
+                      styles.modalSendBtn,
+                      (!mentorNameInput.trim() || !gratitudeNoteInput.trim()) &&
+                        styles.modalSendBtnDisabled,
+                    ]}
+                    disabled={!mentorNameInput.trim() || !gratitudeNoteInput.trim()}
+                  >
+                    <Ionicons name="send" size={15} color={Palette.pureWhite} />
+                    <Text style={styles.modalSendBtnText}>Save Appreciation</Text>
+                  </TouchableOpacity>
+                </View>
+              )}
+            </ScrollView>
           </View>
-        </View>
+        </KeyboardAvoidingView>
       )}
     </SafeAreaView>
   );
@@ -1211,6 +1218,7 @@ const styles = StyleSheet.create({
     backgroundColor: Palette.pureWhite,
     borderTopLeftRadius: 28,
     borderTopRightRadius: 28,
+    maxHeight: "88%",
     paddingHorizontal: 22,
     paddingTop: 18,
     boxShadow: "0px -4px 16px rgba(0, 0, 0, 0.25)",

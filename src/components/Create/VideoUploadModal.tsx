@@ -15,6 +15,7 @@ import {
   View,
 } from "react-native";
 import * as ImagePicker from "expo-image-picker";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { AppFonts, Palette } from "@/constants/theme";
 import { memoryService } from "@/services/memoryService";
@@ -30,6 +31,7 @@ export default function VideoUploadModal({
   onClose,
   onSuccess,
 }: VideoUploadModalProps) {
+  const insets = useSafeAreaInsets();
   const [videoUri, setVideoUri] = useState<string | null>(null);
   const [caption, setCaption] = useState("");
   const [mentorName, setMentorName] = useState("");
@@ -157,11 +159,11 @@ export default function VideoUploadModal({
   return (
     <Modal visible={visible} animationType="slide" transparent onRequestClose={handleClose}>
       <KeyboardAvoidingView
-        behavior={Platform.OS === "ios" ? "padding" : "height"}
+        behavior="padding"
         style={styles.overlay}
       >
         <Pressable style={styles.backdrop} onPress={handleClose} />
-        <View style={styles.sheet}>
+        <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom + 12, 24) }]}>
           {/* Header */}
           <View style={styles.header}>
             <View style={styles.handle} />

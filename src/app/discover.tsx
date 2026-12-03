@@ -10,7 +10,7 @@ import {
   View,
   Platform,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 
@@ -45,6 +45,7 @@ import BottomNavigation from "@/components/home/BottomNavigation";
 import { storyBookmarkService } from "@/services/storyBookmarkService";
 
 export default function DiscoverScreen() {
+  const insets = useSafeAreaInsets();
   const scrollViewRef = useRef<ScrollView>(null);
   const filterSectionY = useRef(0);
   // State for search and filtering
@@ -425,7 +426,7 @@ export default function DiscoverScreen() {
           />
 
           {/* Extra Bottom Padding for floating nav */}
-          <View style={{ height: 110 }} />
+          <View style={{ height: Math.max(insets.bottom + 72, 110) }} />
         </ScrollView>
       </Animated.View>
 

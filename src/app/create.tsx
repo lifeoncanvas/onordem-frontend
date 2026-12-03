@@ -10,7 +10,7 @@ import {
   View,
   Platform,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { router, useLocalSearchParams } from "expo-router";
 
@@ -85,6 +85,7 @@ function navigateToCreation(
 }
 
 export default function CreateScreen() {
+  const insets = useSafeAreaInsets();
   const params = useLocalSearchParams<{
     type?: string;
     mentorName?: string;
@@ -357,7 +358,7 @@ export default function CreateScreen() {
           />
 
           {/* Bottom Spacing to ensure bottom navigation does not obscure content */}
-          <View style={styles.bottomSpacer} />
+          <View style={{ height: Math.max(insets.bottom + 72, 115) }} />
         </ScrollView>
       </Animated.View>
 
@@ -385,9 +386,11 @@ const styles = StyleSheet.create({
     borderColor: "rgba(255, 255, 255, 0.08)",
   },
   videoBannerLeft: {
+    flex: 1,
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
+    marginRight: 8,
   },
   videoIconCircle: {
     width: 38,

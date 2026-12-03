@@ -12,7 +12,7 @@ import {
   View,
   Platform,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 
@@ -29,6 +29,7 @@ import { tributeDraftService } from "@/services/tributeDraftService";
 import { DEFAULT_SAMPLE_PORTRAIT } from "@/data/tributeDetailsData";
 
 export default function TributePreviewScreen() {
+  const insets = useSafeAreaInsets();
   // Retrieve the appreciation-card design created in the studio
   const loadedDesign = tributeDraftService.getDesignState();
 
@@ -189,8 +190,8 @@ export default function TributePreviewScreen() {
           </TouchableOpacity>
 
           <View style={styles.headerTitleWrap}>
-            <Text style={styles.headerTitle}>Appreciation Card</Text>
-            <Text style={styles.headerSubtitle}>A memory worth keeping.</Text>
+            <Text style={styles.headerTitle} numberOfLines={1}>Appreciation Card</Text>
+            <Text style={styles.headerSubtitle} numberOfLines={1}>A memory worth keeping.</Text>
           </View>
 
           <TouchableOpacity
@@ -355,7 +356,7 @@ export default function TributePreviewScreen() {
             </TouchableOpacity>
           </View>
 
-          <View style={{ height: 110 }} />
+          <View style={{ height: Math.max(insets.bottom + 72, 110) }} />
         </ScrollView>
       </View>
 
@@ -368,7 +369,7 @@ export default function TributePreviewScreen() {
         transparent={false}
         onRequestClose={() => setIsFullScreen(false)}
       >
-        <SafeAreaView style={styles.fullScreenContainer}>
+        <SafeAreaView style={styles.fullScreenContainer} edges={["top"]}>
           <StatusBar barStyle="light-content" backgroundColor="#1A0005" />
 
           {/* Full Screen Top Bar */}
@@ -390,12 +391,21 @@ export default function TributePreviewScreen() {
           </View>
 
           {/* Centered Large Keepsake */}
-          <View style={styles.fullScreenCanvasWrap}>
+          <ScrollView
+            style={styles.scrollView}
+            contentContainerStyle={styles.fullScreenCanvasWrap}
+            showsVerticalScrollIndicator={false}
+          >
             <TributeCanvas design={design} isFullScreen={true} />
-          </View>
+          </ScrollView>
 
           {/* Full Screen Bottom Actions */}
-          <View style={styles.fullScreenBottomBar}>
+          <View
+            style={[
+              styles.fullScreenBottomBar,
+              { paddingBottom: Math.max(insets.bottom + 12, 24) },
+            ]}
+          >
             <TouchableOpacity
               onPress={handleShareTribute}
               style={styles.fullScreenShareBtn}
@@ -448,7 +458,9 @@ const styles = StyleSheet.create({
     boxShadow: "0px 2px 4px rgba(0, 0, 0, 0.05)",
   },
   headerTitleWrap: {
+    flex: 1,
     alignItems: "center",
+    paddingHorizontal: 8,
   },
   headerTitle: {
     fontSize: 20,
@@ -701,9 +713,10 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   fullScreenCanvasWrap: {
-    flex: 1,
+    flexGrow: 1,
     justifyContent: "center",
     paddingHorizontal: 24,
+    paddingVertical: 12,
   },
   fullScreenBottomBar: {
     flexDirection: "row",

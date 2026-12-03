@@ -10,7 +10,7 @@ import {
   Platform,
   View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
@@ -20,6 +20,7 @@ import { useResponsive } from "@/hooks/useResponsive";
 import { useQrModal } from "@/context/QrModalContext";
 
 export default function OnboardingScreen() {
+  const insets = useSafeAreaInsets();
   const { width: windowWidth, height: windowHeight, isDesktop, isTablet, isMounted } = useResponsive();
   const { openQrModal } = useQrModal();
 
@@ -88,12 +89,14 @@ export default function OnboardingScreen() {
     };
   }, [collageFloat, fadeAnim, slideAnim, useNative, reduceMotion, isMounted, isWideScreen]);
 
-  // Card dimensions
+  const isCompactMobile = !isWideScreen && windowHeight < 760;
   const cardWidth = isWideScreen
     ? 155
     : Math.min(136, Math.max(105, Math.floor((windowWidth - 36) / 2.75)));
   const cardHeight = Math.round(cardWidth * 1.38);
-  const mobileCollageHeight = Math.round(windowHeight * 0.46);
+  const mobileCollageHeight = isCompactMobile
+    ? Math.round(windowHeight * 0.34)
+    : Math.round(windowHeight * 0.46);
 
   // Render the floating 3-column photo collage
   const renderCollage = () => (
@@ -173,7 +176,7 @@ export default function OnboardingScreen() {
     <View style={styles.background}>
       <StatusBar barStyle="light-content" translucent backgroundColor="transparent" />
 
-      <SafeAreaView style={styles.safeArea}>
+      <SafeAreaView style={styles.safeArea} edges={["top"]}>
         {isWideScreen ? (
           /* ======================================================== */
           /* DESKTOP & TABLET: SPLIT 2-COLUMN HERO PRESENTATION        */
@@ -293,7 +296,10 @@ export default function OnboardingScreen() {
           /* MOBILE: COMPACT PORTRAIT PRESENTATION                     */
           /* ======================================================== */
           <ScrollView
-            contentContainerStyle={styles.mobileScrollContent}
+            contentContainerStyle={[
+              styles.mobileScrollContent,
+              { paddingBottom: Math.max(insets.bottom + 16, 24) },
+            ]}
             showsVerticalScrollIndicator={false}
             bounces={false}
           >
@@ -316,6 +322,7 @@ export default function OnboardingScreen() {
             <Animated.View
               style={[
                 styles.mobileContentArea,
+                isCompactMobile && styles.mobileContentAreaCompact,
                 {
                   opacity: fadeAnim,
                   transform: [{ translateY: slideAnim }],
@@ -326,7 +333,7 @@ export default function OnboardingScreen() {
                 Honour Your{"\n"}Mentor
               </Text>
 
-              <View style={styles.mobileDescBox}>
+              <View style={[styles.mobileDescBox, isCompactMobile && styles.mobileDescBoxCompact]}>
                 <Text style={styles.mobileDescText}>
                   Keep their memories, lessons, and impact{"\n"}
                   close to your heart.
@@ -591,6 +598,9 @@ const styles = StyleSheet.create({
     paddingTop: 24,
     paddingBottom: 8,
   },
+  mobileContentAreaCompact: {
+    paddingTop: 12,
+  },
   mobileTitle: {
     ...TextStyles.largeTitle,
     color: SystemColors.label,
@@ -600,6 +610,9 @@ const styles = StyleSheet.create({
   mobileDescBox: {
     marginBottom: 32,
     alignItems: "center",
+  },
+  mobileDescBoxCompact: {
+    marginBottom: 18,
   },
   mobileDescText: {
     ...TextStyles.body,

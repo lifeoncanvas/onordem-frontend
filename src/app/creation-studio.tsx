@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 
 import {
   Alert,
   Image,
+  Keyboard,
   KeyboardAvoidingView,
   Modal,
   Platform,
@@ -15,7 +16,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
 import { persistImageUri } from "@/utils/persistMedia";
@@ -82,6 +83,21 @@ export default function CreationStudioScreen({
 }: {
   initialType?: StudioType;
 }) {
+  const insets = useSafeAreaInsets();
+  const [keyboardVisible, setKeyboardVisible] = useState(false);
+
+  useEffect(() => {
+    if (Platform.OS === "web") return;
+    const showEvent = Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow";
+    const hideEvent = Platform.OS === "ios" ? "keyboardWillHide" : "keyboardDidHide";
+    const showSub = Keyboard.addListener(showEvent, () => setKeyboardVisible(true));
+    const hideSub = Keyboard.addListener(hideEvent, () => setKeyboardVisible(false));
+    return () => {
+      showSub.remove();
+      hideSub.remove();
+    };
+  }, []);
+
   const params = useLocalSearchParams<{
     type?: string | string[];
     mentorName?: string | string[];
@@ -412,15 +428,15 @@ export default function CreationStudioScreen({
       <StatusBar barStyle="light-content" backgroundColor="#000000" />
       <KeyboardAvoidingView
         style={styles.flex}
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
+        behavior="padding"
       >
         <View style={styles.topBar}>
           <Pressable onPress={() => router.canGoBack() ? router.back() : router.replace("/home")} style={styles.iconButton}>
             <Ionicons name="arrow-back" size={20} color="#FFFFFF" />
           </Pressable>
           <View style={styles.topTitleWrap}>
-            <Text style={styles.eyebrow}>HONOUR YOUR MENTOR</Text>
-            <Text style={styles.topTitle}>{typeTitle(type)}</Text>
+            <Text style={styles.eyebrow} numberOfLines={1}>HONOUR YOUR MENTOR</Text>
+            <Text style={styles.topTitle} numberOfLines={1}>{typeTitle(type)}</Text>
           </View>
           <Pressable
             onPress={() => persistDraft(formData).then(() => setDraftNotice("Draft saved to studio"))}
@@ -601,7 +617,17 @@ export default function CreationStudioScreen({
           <View style={styles.bottomGap} />
         </ScrollView>
 
-        <View style={styles.actionBar}>
+        <View
+          style={[
+            styles.actionBar,
+            {
+              paddingBottom:
+                keyboardVisible && Platform.OS !== "web"
+                  ? 12
+                  : Math.max(49 + Math.max(insets.bottom, 8) + 12, 92),
+            },
+          ]}
+        >
           <Pressable onPress={handleShare} style={styles.shareButton}>
             <Ionicons name="share-outline" size={17} color="#FFFFFF" />
             <Text style={styles.shareText}>Share</Text>
@@ -919,7 +945,9 @@ function LetterEditor(props: LetterEditorProps) {
               accessibilityLabel={`${item.label} paper`}
             >
               <View style={[styles.paperToneDot, { backgroundColor: item.accent }]} />
-              <Text style={[styles.paperToneText, { color: item.ink }]}>{item.label}</Text>
+              <Text style={[styles.paperToneText, { color: item.ink }]} numberOfLines={1} adjustsFontSizeToFit>
+                {item.label}
+              </Text>
             </Pressable>
           );
         })}
@@ -1101,6 +1129,7 @@ interface PreviewModalProps {
 }
 
 function PreviewModal(props: PreviewModalProps) {
+  const insets = useSafeAreaInsets();
   const isLetter = props.type === "letter";
   const isMemo = props.type === "memory";
   const paper = isLetter
@@ -1110,7 +1139,7 @@ function PreviewModal(props: PreviewModalProps) {
   return (
     <Modal visible={props.visible} transparent animationType="fade" onRequestClose={props.onClose}>
       <View style={styles.previewBackdrop}>
-        <SafeAreaView style={styles.previewSafe}>
+        <SafeAreaView style={styles.previewSafe} edges={["top"]}>
           <View style={styles.previewHeader}>
             <Text style={styles.previewHeading}>Studio Preview</Text>
             <Pressable onPress={props.onClose} style={styles.iconButton}>
@@ -1157,7 +1186,13 @@ function PreviewModal(props: PreviewModalProps) {
               )}
             </View>
           </ScrollView>
-          <Pressable onPress={props.onClose} style={styles.previewDone}>
+          <Pressable
+            onPress={props.onClose}
+            style={[
+              styles.previewDone,
+              { marginBottom: Math.max(insets.bottom + 10, 16) },
+            ]}
+          >
             <Text style={styles.previewDoneText}>Back to Editing</Text>
           </Pressable>
         </SafeAreaView>

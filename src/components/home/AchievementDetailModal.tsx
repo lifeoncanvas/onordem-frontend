@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import {
   Alert,
-  Dimensions,
   Image,
   Modal,
   Platform,
@@ -10,8 +9,10 @@ import {
   StyleSheet,
   Text,
   TouchableOpacity,
+  useWindowDimensions,
   View,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
 import { AppFonts, Palette } from "@/constants/theme";
@@ -24,14 +25,14 @@ interface AchievementDetailModalProps {
   onViewMentor?: (mentorName: string) => void;
 }
 
-const { height: SCREEN_HEIGHT } = Dimensions.get("window");
-
 export default function AchievementDetailModal({
   visible,
   achievement,
   onClose,
   onViewMentor,
 }: AchievementDetailModalProps) {
+  const insets = useSafeAreaInsets();
+  const { height: windowHeight } = useWindowDimensions();
   const [celebrated, setCelebrated] = useState(false);
   const [reaction, setReaction] = useState<"celebrate" | "inspire" | "gratitude">("celebrate");
 
@@ -66,7 +67,7 @@ export default function AchievementDetailModal({
       onRequestClose={onClose}
     >
       <View style={styles.modalOverlay}>
-        <View style={styles.modalCardContainer}>
+        <View style={[styles.modalCardContainer, { height: Math.round(windowHeight * 0.9) }]}>
           {/* Hero Image Header */}
           <View style={styles.heroContainer}>
             <Image
@@ -209,7 +210,10 @@ export default function AchievementDetailModal({
           {/* Scrollable Content Body */}
           <ScrollView
             style={styles.scrollBody}
-            contentContainerStyle={styles.scrollContent}
+            contentContainerStyle={[
+              styles.scrollContent,
+              { paddingBottom: Math.max(insets.bottom + 24, 40) },
+            ]}
             showsVerticalScrollIndicator={false}
           >
             {/* Dedicated Mentor Card (Host section from reference) */}
@@ -313,7 +317,6 @@ const styles = StyleSheet.create({
     justifyContent: "flex-end",
   },
   modalCardContainer: {
-    height: SCREEN_HEIGHT * 0.90,
     backgroundColor: Palette.iceWhite, // Cream White background
     borderTopLeftRadius: 28,
     borderTopRightRadius: 28,

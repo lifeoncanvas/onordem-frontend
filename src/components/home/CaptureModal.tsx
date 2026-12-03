@@ -13,6 +13,7 @@ import {
   View,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Palette } from "@/constants/theme";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -82,6 +83,7 @@ const KIND_OPTIONS: KindOption[] = [
 // ─── Component ────────────────────────────────────────────────────────────────
 
 export default function CaptureModal({ visible, onClose, onSave }: CaptureModalProps) {
+  const insets = useSafeAreaInsets();
   const [selectedKind, setSelectedKind] = useState<CaptureKind>("quote");
   const [text, setText] = useState("");
   const [mentorName, setMentorName] = useState("");
@@ -178,12 +180,13 @@ export default function CaptureModal({ visible, onClose, onSave }: CaptureModalP
       </TouchableWithoutFeedback>
 
       <KeyboardAvoidingView
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
+        behavior="padding"
         style={[styles.keyboardAvoid, { pointerEvents: "box-none" }]}
       >
         <Animated.View
           style={[
             styles.sheet,
+            { paddingBottom: Math.max(insets.bottom + 12, 24) },
             { transform: [{ translateY: slideAnim }] },
           ]}
         >

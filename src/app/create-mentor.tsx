@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import {
   Alert,
+  KeyboardAvoidingView,
   ScrollView,
   StatusBar,
   StyleSheet,
@@ -9,7 +10,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { MENTOR_RELATIONSHIPS } from "@/data/createStudioData";
@@ -17,6 +18,7 @@ import { Palette } from "@/constants/theme";
 import { memoryService } from "@/services/memoryService";
 
 export default function CreateMentorScreen() {
+  const insets = useSafeAreaInsets();
   const [name, setName] = useState("");
   const [relationship, setRelationship] = useState("Teacher");
   const [description, setDescription] = useState("");
@@ -60,11 +62,15 @@ export default function CreateMentorScreen() {
         <View style={styles.iconButton} />
       </View>
 
-      <ScrollView
-        contentContainerStyle={styles.content}
-        keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}
-      >
+      <KeyboardAvoidingView style={styles.flex} behavior="padding">
+        <ScrollView
+          contentContainerStyle={[
+            styles.content,
+            { paddingBottom: Math.max(insets.bottom + 24, 32) },
+          ]}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+        >
         <View style={styles.introCard}>
           <View style={styles.introIcon}>
             <Ionicons name="person-add-outline" size={24} color={Palette.oceanTeal} />
@@ -137,13 +143,15 @@ export default function CreateMentorScreen() {
             <Text style={styles.saveText}>Save Mentor</Text>
           </TouchableOpacity>
         </View>
-      </ScrollView>
+        </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: Palette.iceWhite },
+  flex: { flex: 1 },
   header: {
     height: 56,
     paddingHorizontal: 18,

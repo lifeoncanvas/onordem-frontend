@@ -120,6 +120,8 @@ export default function TributeStudioToolbar({
                   styles.tabButtonText,
                   isActive && styles.tabButtonTextActive,
                 ]}
+                numberOfLines={1}
+                adjustsFontSizeToFit
               >
                 {tab.label}
               </Text>
@@ -448,8 +450,9 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    gap: 5,
+    gap: 4,
     paddingVertical: 12,
+    paddingHorizontal: 2,
   },
   tabButtonActive: {
     borderBottomWidth: 2.5,

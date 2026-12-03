@@ -4,7 +4,7 @@
  */
 import React, { useState } from "react";
 import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { Image } from "expo-image";
 import { router, useLocalSearchParams } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
@@ -24,6 +24,7 @@ function formatCount(n: number): string {
 }
 
 export default function PersonProfileScreen() {
+  const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
   const personId = Array.isArray(id) ? id[0] : id ?? "";
 
@@ -103,7 +104,12 @@ export default function PersonProfileScreen() {
   return (
     <SafeAreaView style={styles.safeArea}>
       {topBar}
-      <ScrollView contentContainerStyle={styles.scroll}>
+      <ScrollView
+        contentContainerStyle={[
+          styles.scroll,
+          { paddingBottom: Math.max(insets.bottom + 24, 48) },
+        ]}
+      >
         <View style={styles.content}>
           {/* Identity */}
           <View style={styles.header}>
@@ -270,11 +276,12 @@ const styles = StyleSheet.create({
   bio: { ...TextStyles.body, fontFamily: AppFonts.body, color: SystemColors.label, marginTop: 10 },
   actionsRow: {
     flexDirection: "row",
+    flexWrap: "wrap",
     alignItems: "center",
-    gap: 12,
+    gap: 10,
     marginTop: 16,
   },
-  followButtonWrap: { flex: 1 },
+  followButtonWrap: { flex: 1, minWidth: 100 },
   followButton: { minHeight: 44 },
   appreciateButton: {
     flexDirection: "row",

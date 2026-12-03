@@ -2,6 +2,7 @@ import React, { useMemo, useState, useEffect } from "react";
 import {
   Alert,
   Image,
+  KeyboardAvoidingView,
   Modal,
   Platform,
   ScrollView,
@@ -14,7 +15,7 @@ import {
   useWindowDimensions,
   View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { router, useLocalSearchParams } from "expo-router";
 import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
@@ -42,6 +43,7 @@ interface MentorMediaAsset {
 }
 
 export default function MentorProfileScreen() {
+  const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { width: screenWidth } = useWindowDimensions();
 
@@ -600,7 +602,7 @@ export default function MentorProfileScreen() {
         style={styles.scroll}
         contentContainerStyle={[
           styles.scrollContent,
-          { paddingBottom: BottomTabInset + 70 },
+          { paddingBottom: Math.max(insets.bottom + 80, BottomTabInset + 70) },
         ]}
         showsVerticalScrollIndicator={false}
       >
@@ -887,7 +889,7 @@ export default function MentorProfileScreen() {
         {/* 3. RANDOM IMAGES GALLERY SECTION (Black & White Carousel) */}
         {/* ======================================================== */}
         <View style={styles.sectionHeader}>
-          <View>
+          <View style={{ flex: 1, paddingRight: 8 }}>
             <Text style={styles.sectionTitle}>Shared Moments & Photos</Text>
             <Text style={styles.sectionSub}>
               Visual snapshots from your journey together
@@ -1007,7 +1009,7 @@ export default function MentorProfileScreen() {
         {mentorMilestones.length > 0 && (
           <>
             <View style={styles.sectionHeader}>
-              <View>
+              <View style={{ flex: 1, paddingRight: 8 }}>
                 <Text style={styles.sectionTitle}>
                   Milestones Dedicated to {mentor.name.split(" ")[0]}
                 </Text>
@@ -1217,44 +1219,54 @@ export default function MentorProfileScreen() {
         animationType="slide"
         onRequestClose={() => setIsEditModalVisible(false)}
       >
-        <View style={styles.editModalOverlay}>
-          <View style={styles.editModalContent}>
-            <Text style={styles.editModalHeader}>Edit Mentor Details</Text>
-            <TextInput
-              style={styles.editInput}
-              value={editName}
-              onChangeText={setEditName}
-              placeholder="Mentor Full Name"
-              placeholderTextColor="#737373"
-            />
-            <TextInput
-              style={styles.editInput}
-              value={editRelationship}
-              onChangeText={setEditRelationship}
-              placeholder="Relationship (e.g. Literature Teacher)"
-              placeholderTextColor="#737373"
-            />
-            <TextInput
-              style={[styles.editInput, styles.editMultiline]}
-              value={editDescription}
-              onChangeText={setEditDescription}
-              placeholder="How this mentor shaped your journey..."
-              placeholderTextColor="#737373"
-              multiline
-            />
-            <View style={styles.editButtonRow}>
-              <TouchableOpacity
-                style={styles.editCancelBtn}
-                onPress={() => setIsEditModalVisible(false)}
-              >
-                <Text style={styles.editCancelText}>Cancel</Text>
-              </TouchableOpacity>
-              <TouchableOpacity style={styles.editSaveBtn} onPress={handleSaveEdit}>
-                <Text style={styles.editSaveText}>Save Changes</Text>
-              </TouchableOpacity>
+        <KeyboardAvoidingView behavior="padding" style={styles.editModalOverlay}>
+          <ScrollView
+            contentContainerStyle={[
+              styles.editModalScroll,
+              { paddingBottom: Math.max(insets.bottom + 16, 24) },
+            ]}
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
+            bounces={false}
+          >
+            <View style={styles.editModalContent}>
+              <Text style={styles.editModalHeader}>Edit Mentor Details</Text>
+              <TextInput
+                style={styles.editInput}
+                value={editName}
+                onChangeText={setEditName}
+                placeholder="Mentor Full Name"
+                placeholderTextColor="#737373"
+              />
+              <TextInput
+                style={styles.editInput}
+                value={editRelationship}
+                onChangeText={setEditRelationship}
+                placeholder="Relationship (e.g. Literature Teacher)"
+                placeholderTextColor="#737373"
+              />
+              <TextInput
+                style={[styles.editInput, styles.editMultiline]}
+                value={editDescription}
+                onChangeText={setEditDescription}
+                placeholder="How this mentor shaped your journey..."
+                placeholderTextColor="#737373"
+                multiline
+              />
+              <View style={styles.editButtonRow}>
+                <TouchableOpacity
+                  style={styles.editCancelBtn}
+                  onPress={() => setIsEditModalVisible(false)}
+                >
+                  <Text style={styles.editCancelText}>Cancel</Text>
+                </TouchableOpacity>
+                <TouchableOpacity style={styles.editSaveBtn} onPress={handleSaveEdit}>
+                  <Text style={styles.editSaveText}>Save Changes</Text>
+                </TouchableOpacity>
+              </View>
             </View>
-          </View>
-        </View>
+          </ScrollView>
+        </KeyboardAvoidingView>
       </Modal>
     </View>
   );
@@ -1470,13 +1482,14 @@ const styles = StyleSheet.create({
   },
   actionGridBtn: {
     flex: 1,
-    minWidth: 64,
+    minWidth: 92,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     gap: 5,
     backgroundColor: "#1B1B1B",
     paddingVertical: 9,
+    paddingHorizontal: 10,
     borderRadius: 14,
     borderWidth: 1,
     borderColor: "rgba(255, 255, 255, 0.1)",
@@ -1785,8 +1798,12 @@ const styles = StyleSheet.create({
   editModalOverlay: {
     flex: 1,
     backgroundColor: "rgba(0,0,0,0.75)",
+  },
+  editModalScroll: {
+    flexGrow: 1,
     justifyContent: "center",
     paddingHorizontal: 20,
+    paddingTop: 24,
   },
   editModalContent: {
     backgroundColor: "#161616",

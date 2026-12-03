@@ -31,7 +31,7 @@ export default function TributeStudioHeader({
 
         <View style={styles.centerBadge}>
           <Ionicons name="brush" size={11} color={Palette.turquoise} />
-          <Text style={styles.centerBadgeText}>DESIGN STUDIO</Text>
+          <Text style={styles.centerBadgeText} numberOfLines={1}>DESIGN STUDIO</Text>
         </View>
 
         <View style={styles.rightActions}>
@@ -79,6 +79,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
+    gap: 8,
     marginBottom: 10,
   },
   iconBtn: {
@@ -95,6 +96,7 @@ const styles = StyleSheet.create({
   centerBadge: {
     flexDirection: "row",
     alignItems: "center",
+    flexShrink: 1,
     gap: 5,
     backgroundColor: Palette.mintMist,
     paddingHorizontal: 10,
