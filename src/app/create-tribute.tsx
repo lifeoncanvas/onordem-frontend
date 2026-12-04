@@ -350,7 +350,10 @@ export default function CreateTributeScreen() {
         <Animated.View style={[styles.flex, { opacity: entranceFade }]}>
           <ScrollView
             style={styles.flex}
-            contentContainerStyle={styles.scrollContent}
+            contentContainerStyle={[
+              styles.scrollContent,
+              { paddingBottom: Math.max(insets.bottom + 24, 36) },
+            ]}
             showsVerticalScrollIndicator={false}
             keyboardShouldPersistTaps="handled"
           >
@@ -488,27 +491,27 @@ export default function CreateTributeScreen() {
                 {story.length}/{STORY_MAX}
               </Text>
             </View>
+
+            {/* Primary Action Below Form */}
+            <View style={styles.footer}>
+              <View style={styles.footerInner}>
+                {validationError && (
+                  <Text style={styles.error} accessibilityRole="alert">
+                    {validationError}
+                  </Text>
+                )}
+                <Pressable
+                  onPress={handleContinueToDesign}
+                  style={({ pressed }) => [styles.primaryButton, pressed && styles.pressed]}
+                  accessibilityRole="button"
+                >
+                  <Text style={styles.primaryButtonText}>Continue to Design</Text>
+                  <Ionicons name="arrow-forward" size={18} color={SystemColors.inverseLabel} />
+                </Pressable>
+              </View>
+            </View>
           </ScrollView>
         </Animated.View>
-
-        {/* Pinned footer */}
-        <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom + 12, 22) }]}>
-          <View style={styles.footerInner}>
-            {validationError && (
-              <Text style={styles.error} accessibilityRole="alert">
-                {validationError}
-              </Text>
-            )}
-            <Pressable
-              onPress={handleContinueToDesign}
-              style={({ pressed }) => [styles.primaryButton, pressed && styles.pressed]}
-              accessibilityRole="button"
-            >
-              <Text style={styles.primaryButtonText}>Continue to Design</Text>
-              <Ionicons name="arrow-forward" size={18} color={SystemColors.inverseLabel} />
-            </Pressable>
-          </View>
-        </View>
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
@@ -644,9 +647,9 @@ const styles = StyleSheet.create({
 
   footer: {
     paddingHorizontal: Layout.margin,
-    paddingTop: 12,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: SystemColors.separator,
+    paddingTop: 20,
+    paddingBottom: 8,
+    marginTop: 8,
     backgroundColor: SystemColors.systemBackground,
   },
   footerInner: { width: "100%", maxWidth: CONTENT_MAX_WIDTH, alignSelf: "center", gap: 8 },

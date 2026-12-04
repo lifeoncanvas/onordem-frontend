@@ -359,6 +359,30 @@ export default function HomeScreen() {
       });
   }, [wallItems]);
 
+  const handleDeleteGratitude = (post: GratitudePostData) => {
+    const title = "Delete keepsake?";
+    const message = `Remove this tribute honouring ${post.mentorName}?`;
+    if (Platform.OS === "web") {
+      const confirmed = typeof window !== "undefined" && typeof window.confirm === "function"
+        ? window.confirm(`${title}\n\n${message}`)
+        : true;
+      if (confirmed) {
+        memoryService.deleteMemory(post.id);
+      }
+      return;
+    }
+    Alert.alert(title, message, [
+      { text: "Cancel", style: "cancel" },
+      {
+        text: "Delete",
+        style: "destructive",
+        onPress: () => {
+          memoryService.deleteMemory(post.id);
+        },
+      },
+    ]);
+  };
+
   // Smooth entrance fade
   const fadeAnim = useMemo(() => new Animated.Value(0), []);
 
@@ -978,6 +1002,7 @@ export default function HomeScreen() {
                       `${post.authorName} · ${post.location}\n\n${post.message}`
                     )
                   }
+                  onDelete={() => handleDeleteGratitude(post)}
                 />
               ))}
             </>

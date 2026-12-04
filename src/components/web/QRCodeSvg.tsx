@@ -16,7 +16,7 @@ export default function QRCodeSvg({
   size = 200,
   color = "#1B4D3E",
   backgroundColor = "#FFFFFF",
-  quietZone = 2,
+  quietZone = 4,
 }: QRCodeSvgProps) {
   const qrData = useMemo(() => {
     try {
@@ -46,10 +46,10 @@ export default function QRCodeSvg({
                   key={`${r}-${c}`}
                   x={x}
                   y={y}
-                  width={cellSize}
-                  height={cellSize}
+                  width={cellSize + 0.2}
+                  height={cellSize + 0.2}
                   fill={color}
-                  rx={cellSize * 0.25}
+                  rx={0}
                 />
               );
             })

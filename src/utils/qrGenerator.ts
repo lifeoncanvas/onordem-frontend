@@ -9,7 +9,7 @@ export interface QRCodeData {
 }
 
 // GF(256) Math tables for Reed-Solomon coding
-const EXP_TABLE = new Uint8Array(256);
+const EXP_TABLE = new Uint8Array(512);
 const LOG_TABLE = new Uint8Array(256);
 
 (function initGaloisField() {
@@ -53,7 +53,7 @@ function rsEncode(data: Uint8Array, ecCount: number): Uint8Array {
     remainder.copyWithin(0, 1);
     remainder[ecCount - 1] = 0;
     for (let j = 0; j < ecCount; j++) {
-      remainder[j] ^= gmult(poly[j], factor);
+      remainder[j] ^= gmult(poly[ecCount - 1 - j], factor);
     }
   }
   return remainder;
@@ -67,12 +67,12 @@ function rsEncode(data: Uint8Array, ecCount: number): Uint8Array {
 // Version 5 (37x37, 86 data bytes)
 // Version 6 (41x41, 108 data bytes)
 const VERSION_SPECS = [
-  { version: 1, size: 21, dataBytes: 16, ecBytes: 10 },
-  { version: 2, size: 25, dataBytes: 28, ecBytes: 16 },
-  { version: 3, size: 29, dataBytes: 44, ecBytes: 26 },
-  { version: 4, size: 33, dataBytes: 64, ecBytes: 18 * 2 },
-  { version: 5, size: 37, dataBytes: 86, ecBytes: 24 * 2 },
-  { version: 6, size: 41, dataBytes: 108, ecBytes: 16 * 4 },
+  { version: 1, size: 21, dataBytes: 16, ecPerBlock: 10, blocks: 1 },
+  { version: 2, size: 25, dataBytes: 28, ecPerBlock: 16, blocks: 1 },
+  { version: 3, size: 29, dataBytes: 44, ecPerBlock: 26, blocks: 1 },
+  { version: 4, size: 33, dataBytes: 64, ecPerBlock: 18, blocks: 2 },
+  { version: 5, size: 37, dataBytes: 86, ecPerBlock: 24, blocks: 2 },
+  { version: 6, size: 41, dataBytes: 108, ecPerBlock: 16, blocks: 4 },
 ];
 
 export function generateQRCode(text: string): QRCodeData {
@@ -105,6 +105,16 @@ export function generateQRCode(text: string): QRCodeData {
   // Dark module
   matrix[size - 8][8] = true;
   isFunction[size - 8][8] = true;
+
+  // Reserve Format Information areas so data bits never overwrite them
+  for (let i = 0; i <= 8; i++) {
+    isFunction[8][i] = true;
+    isFunction[i][8] = true;
+  }
+  for (let i = size - 8; i < size; i++) {
+    isFunction[i][8] = true;
+    isFunction[8][i] = true;
+  }
 
   // Alignment Pattern for version 2+
   if (spec.version >= 2) {
@@ -154,19 +164,32 @@ export function generateQRCode(text: string): QRCodeData {
     dataArray[i] = byte;
   }
 
-  // Error correction calculation
-  const ecArray = rsEncode(dataArray, spec.ecBytes);
+  // Error correction calculation with ISO/IEC 18004 block interleaving
+  const blockDataLen = spec.dataBytes / spec.blocks;
+  const dataBlocks: Uint8Array[] = [];
+  const ecBlocks: Uint8Array[] = [];
+  for (let b = 0; b < spec.blocks; b++) {
+    const slice = dataArray.slice(b * blockDataLen, (b + 1) * blockDataLen);
+    dataBlocks.push(slice);
+    ecBlocks.push(rsEncode(slice, spec.ecPerBlock));
+  }
 
-  // Combine data + EC into allBits
+  // Combine interleaved data + interleaved EC codewords into allBits
   const allBits: number[] = [];
-  for (let i = 0; i < dataArray.length; i++) {
-    for (let j = 7; j >= 0; j--) {
-      allBits.push((dataArray[i] >> j) & 1);
+  for (let i = 0; i < blockDataLen; i++) {
+    for (let b = 0; b < spec.blocks; b++) {
+      const byte = dataBlocks[b][i];
+      for (let j = 7; j >= 0; j--) {
+        allBits.push((byte >> j) & 1);
+      }
     }
   }
-  for (let i = 0; i < ecArray.length; i++) {
-    for (let j = 7; j >= 0; j--) {
-      allBits.push((ecArray[i] >> j) & 1);
+  for (let i = 0; i < spec.ecPerBlock; i++) {
+    for (let b = 0; b < spec.blocks; b++) {
+      const byte = ecBlocks[b][i];
+      for (let j = 7; j >= 0; j--) {
+        allBits.push((byte >> j) & 1);
+      }
     }
   }
 
@@ -238,6 +261,6 @@ function applyFormatInfo(matrix: boolean[][], size: number) {
   matrix[7][8] = formatBits[8] === 1;
   for (let i = 9; i <= 14; i++) matrix[14 - i][8] = formatBits[i] === 1;
 
-  for (let i = 0; i <= 7; i++) matrix[size - 1 - i][8] = formatBits[i] === 1;
-  for (let i = 8; i <= 14; i++) matrix[8][size - 15 + i] = formatBits[i] === 1;
+  for (let i = 0; i <= 6; i++) matrix[size - 1 - i][8] = formatBits[i] === 1;
+  for (let i = 7; i <= 14; i++) matrix[8][size - 15 + i] = formatBits[i] === 1;
 }

@@ -380,22 +380,11 @@ export default function CreationStudioScreen({
 
       // Saved to the backend by memoryService.addMemory (uploads media first).
 
-      const alertMsg = mentorEmail.trim() && sendDedicationEmail
-        ? `Your post has been published and dedicated! We sent an email notification to ${mentorEmail.trim()} with the website link so your mentor can view it.`
-        : isSharedOnFeed
-        ? "Your post has been published and shared to your community feed & Memory Wall!"
-        : "Your post is now saved in your collection.";
-
-      Alert.alert("Published with Care", alertMsg, [
-        {
-          text: "Go to Home",
-          onPress: () => router.replace("/home"),
-        },
-        {
-          text: isSharedOnFeed ? "View on Memory Wall" : "View Keepsake",
-          onPress: () => router.replace(isSharedOnFeed ? "/memory-wall" : { pathname: "/memory-detail/[id]", params: { id: savedId } }),
-        },
-      ]);
+      if (router.canGoBack()) {
+        router.back();
+      } else {
+        router.replace(isSharedOnFeed ? "/memory-wall" : "/home");
+      }
     } catch (error) {
       suppressAutosave.current = false;
       console.error("Unable to save creation:", error);
@@ -460,7 +449,15 @@ export default function CreationStudioScreen({
 
         <ScrollView
           style={styles.flex}
-          contentContainerStyle={styles.content}
+          contentContainerStyle={[
+            styles.content,
+            {
+              paddingBottom:
+                keyboardVisible && Platform.OS !== "web"
+                  ? 28
+                  : Math.max(49 + Math.max(insets.bottom, 8) + 28, 108),
+            },
+          ]}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
@@ -614,33 +611,23 @@ export default function CreationStudioScreen({
             </TouchableOpacity>
           </View>
 
+          <View style={styles.actionBar}>
+            <Pressable onPress={handleShare} style={styles.shareButton}>
+              <Ionicons name="share-outline" size={17} color="#FFFFFF" />
+              <Text style={styles.shareText}>Share</Text>
+            </Pressable>
+            <Pressable
+              onPress={handleSave}
+              disabled={isSaving}
+              style={[styles.saveButton, { opacity: isSaving ? 0.7 : 1 }]}
+            >
+              <Text style={styles.saveText}>{isSaving ? "Saving…" : `Save ${isMemo ? "Memo" : isLetter ? "Letter" : "Note"}`}</Text>
+              <Ionicons name="arrow-forward" size={17} color="#111111" />
+            </Pressable>
+          </View>
+
           <View style={styles.bottomGap} />
         </ScrollView>
-
-        <View
-          style={[
-            styles.actionBar,
-            {
-              paddingBottom:
-                keyboardVisible && Platform.OS !== "web"
-                  ? 12
-                  : Math.max(49 + Math.max(insets.bottom, 8) + 12, 92),
-            },
-          ]}
-        >
-          <Pressable onPress={handleShare} style={styles.shareButton}>
-            <Ionicons name="share-outline" size={17} color="#FFFFFF" />
-            <Text style={styles.shareText}>Share</Text>
-          </Pressable>
-          <Pressable
-            onPress={handleSave}
-            disabled={isSaving}
-            style={[styles.saveButton, { opacity: isSaving ? 0.7 : 1 }]}
-          >
-            <Text style={styles.saveText}>{isSaving ? "Saving…" : `Save ${isMemo ? "Memo" : isLetter ? "Letter" : "Note"}`}</Text>
-            <Ionicons name="arrow-forward" size={17} color="#111111" />
-          </Pressable>
-        </View>
       </KeyboardAvoidingView>
       <BottomNavigation activeTab="create" />
       <PreviewModal
@@ -1646,10 +1633,10 @@ const styles = StyleSheet.create({
   dedicationOption: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 8 },
   dedicationOptionText: { color: "#DDDDDD", fontSize: 13, flex: 1, lineHeight: 18 },
   bottomGap: { height: 30 },
-  actionBar: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 20, paddingTop: 12, paddingBottom: 92, backgroundColor: "#000000", borderTopWidth: 1, borderTopColor: "#1E1E1E" },
+  actionBar: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: 10, paddingTop: 4, paddingBottom: 8 },
   shareButton: { height: 50, minWidth: 106, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, borderRadius: 16, borderWidth: 1, borderColor: "#383838", backgroundColor: "#171717" },
   shareText: { color: "#FFFFFF", fontSize: 13, fontWeight: "700" },
-  saveButton: { flex: 1, height: 50, paddingHorizontal: 18, backgroundColor: "#FFFFFF", borderRadius: 16, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  saveButton: { flex: 1, minWidth: 165, height: 50, paddingHorizontal: 18, backgroundColor: "#FFFFFF", borderRadius: 16, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   saveText: { color: "#111111", fontSize: 14, fontWeight: "800" },
 
   /* Preview Modal */

@@ -13,6 +13,7 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import jsQR from "jsqr";
 import QRCodeSvg from "./QRCodeSvg";
 
@@ -30,7 +31,11 @@ export default function QrCodeModal({
   initialTab = "show",
 }: QrCodeModalProps) {
   const { width, height } = useWindowDimensions();
-  const qrSize = Math.max(150, Math.min(220, width - 80, height * 0.3));
+  const insets = useSafeAreaInsets();
+  const isCompactPhone = width < 768 && height < 760;
+  const qrSize = isCompactPhone
+    ? Math.max(132, Math.min(180, width - 110, height * 0.24))
+    : Math.max(150, Math.min(220, width - 80, height * 0.3));
   const [activeTab, setActiveTab] = useState<"show" | "scan">(initialTab);
   const [copied, setCopied] = useState(false);
   const [cameraActive, setCameraActive] = useState(false);
@@ -42,7 +47,10 @@ export default function QrCodeModal({
   const streamRef = useRef<any>(null);
   const scanIntervalRef = useRef<any>(null);
   const fileInputRef = useRef<any>(null);
+  const cameraCaptureInputRef = useRef<any>(null);
   const canvasRef = useRef<any>(null);
+  const cropCanvasRef = useRef<any>(null);
+  const isScanningRef = useRef(false);
 
   // Laser scan line animation
   const laserAnim = useRef(new Animated.Value(0)).current;
@@ -60,6 +68,26 @@ export default function QrCodeModal({
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visible, initialTab]);
+
+  useEffect(() => {
+    return () => {
+      stopCameraTracks();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (Platform.OS !== "web" || !cameraActive || activeTab !== "scan") return;
+    const video = videoRef.current;
+    const stream = streamRef.current;
+    if (video && stream) {
+      if (video.srcObject !== stream) {
+        video.srcObject = stream;
+      }
+      video.setAttribute("playsinline", "true");
+      video.muted = true;
+      video.play().catch(() => {});
+    }
+  }, [cameraActive, activeTab]);
 
   // Laser sweep animation loop
   useEffect(() => {
@@ -86,6 +114,7 @@ export default function QrCodeModal({
   }, [cameraActive, laserAnim]);
 
   const stopCameraTracks = () => {
+    isScanningRef.current = false;
     if (scanIntervalRef.current) {
       clearInterval(scanIntervalRef.current);
       scanIntervalRef.current = null;
@@ -125,11 +154,21 @@ export default function QrCodeModal({
   const startScanningLoop = () => {
     if (Platform.OS !== "web" || typeof window === "undefined") return;
 
+    if (scanIntervalRef.current) {
+      clearInterval(scanIntervalRef.current);
+      scanIntervalRef.current = null;
+    }
+
     if (!canvasRef.current) {
       canvasRef.current = document.createElement("canvas");
     }
+    if (!cropCanvasRef.current) {
+      cropCanvasRef.current = document.createElement("canvas");
+    }
     const canvas = canvasRef.current;
     const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    const cropCanvas = cropCanvasRef.current;
+    const cropCtx = cropCanvas.getContext("2d", { willReadFrequently: true });
 
     // Check for native BarcodeDetector API support
     const hasBarcodeDetector = "BarcodeDetector" in window;
@@ -143,70 +182,119 @@ export default function QrCodeModal({
     }
 
     scanIntervalRef.current = setInterval(async () => {
+      if (isScanningRef.current) return;
       const video = videoRef.current;
       if (!video || video.readyState < 2 || !video.videoWidth || !video.videoHeight) {
         return;
       }
 
-      // Try native BarcodeDetector first if available
-      if (detector) {
-        try {
-          const barcodes = await detector.detect(video);
-          if (barcodes.length > 0 && barcodes[0].rawValue) {
-            handleScanDetected(barcodes[0].rawValue);
-            return;
+      isScanningRef.current = true;
+      try {
+        // Try native BarcodeDetector first if available
+        if (detector) {
+          try {
+            const barcodes = await detector.detect(video);
+            if (barcodes.length > 0 && barcodes[0].rawValue) {
+              handleScanDetected(barcodes[0].rawValue);
+              return;
+            }
+          } catch {
+            // fall through to jsQR
           }
-        } catch {
-          // fall through to jsQR
         }
-      }
 
-      // Universal Pure-JS jsQR decoder (works on all browsers & platforms)
-      if (ctx) {
-        try {
-          const width = video.videoWidth;
-          const height = video.videoHeight;
-          if (canvas.width !== width || canvas.height !== height) {
-            canvas.width = width;
-            canvas.height = height;
+        // Universal Pure-JS jsQR decoder (downscaled for speed + center crop for small QR codes)
+        if (ctx) {
+          const vw = video.videoWidth;
+          const vh = video.videoHeight;
+          const scale = Math.min(1, 640 / Math.max(vw, vh));
+          const sw = Math.max(1, Math.round(vw * scale));
+          const sh = Math.max(1, Math.round(vh * scale));
+          if (canvas.width !== sw || canvas.height !== sh) {
+            canvas.width = sw;
+            canvas.height = sh;
           }
-          ctx.drawImage(video, 0, 0, width, height);
-          const imageData = ctx.getImageData(0, 0, width, height);
+          ctx.drawImage(video, 0, 0, sw, sh);
+          const imageData = ctx.getImageData(0, 0, sw, sh);
           const code = jsQR(imageData.data, imageData.width, imageData.height, {
-            inversionAttempts: "dontInvert",
+            inversionAttempts: "attemptBoth",
           });
           if (code && code.data) {
             handleScanDetected(code.data);
+            return;
           }
-        } catch {
-          // Frame pass
+
+          // Center viewfinder crop pass at native resolution when full frame misses
+          if (cropCtx && Math.min(vw, vh) >= 320) {
+            const side = Math.min(480, Math.round(Math.min(vw, vh) * 0.65));
+            const sx = Math.max(0, Math.round((vw - side) / 2));
+            const sy = Math.max(0, Math.round((vh - side) / 2));
+            if (cropCanvas.width !== side || cropCanvas.height !== side) {
+              cropCanvas.width = side;
+              cropCanvas.height = side;
+            }
+            cropCtx.drawImage(video, sx, sy, side, side, 0, 0, side, side);
+            const cropData = cropCtx.getImageData(0, 0, side, side);
+            const cropCode = jsQR(cropData.data, cropData.width, cropData.height, {
+              inversionAttempts: "attemptBoth",
+            });
+            if (cropCode && cropCode.data) {
+              handleScanDetected(cropCode.data);
+            }
+          }
         }
+      } catch {
+        // Frame pass
+      } finally {
+        isScanningRef.current = false;
       }
-    }, 250);
+    }, 220);
   };
 
   const startCamera = async () => {
-    if (Platform.OS !== "web") return;
+    if (Platform.OS !== "web") {
+      setCameraError("Camera scanning in this popup is supported on web browsers. You can upload a QR image below.");
+      setCameraActive(false);
+      return;
+    }
     try {
       setCameraError(null);
       setScanResult(null);
+      if (typeof window !== "undefined" && window.isSecureContext === false) {
+        setCameraError("Live camera requires HTTPS or localhost. Use 'Take Photo of QR' or 'Upload QR Image' below.");
+        setCameraActive(false);
+        return;
+      }
       if (typeof navigator !== "undefined" && navigator.mediaDevices?.getUserMedia) {
-        const stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: "environment", width: { ideal: 1280 }, height: { ideal: 720 } },
-        });
+        let stream: MediaStream;
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } },
+          });
+        } catch {
+          stream = await navigator.mediaDevices.getUserMedia({ video: true });
+        }
         streamRef.current = stream;
         if (videoRef.current) {
           videoRef.current.srcObject = stream;
           videoRef.current.setAttribute("playsinline", "true");
+          videoRef.current.muted = true;
           videoRef.current.play().catch(() => {});
         }
         setCameraActive(true);
         startScanningLoop();
       } else {
-        setCameraError("Camera is not supported on this browser.");
+        setCameraError("Live camera is unavailable here. Use 'Take Photo of QR' or 'Upload QR Image' below.");
       }
-    } catch {
-      setCameraError("Camera permission denied. Please allow camera access in your browser bar.");
+    } catch (err: any) {
+      const name = err?.name || "";
+      if (name === "NotFoundError" || name === "DevicesNotFoundError") {
+        setCameraError("No camera found on this device. Upload a QR image below.");
+      } else if (name === "NotAllowedError" || name === "PermissionDeniedError") {
+        setCameraError("Camera permission denied. Allow camera access or upload a QR image below.");
+      } else {
+        setCameraError("Could not start live camera. Try 'Take Photo of QR' or upload an image below.");
+      }
       setCameraActive(false);
     }
   };
@@ -261,7 +349,10 @@ export default function QrCodeModal({
   };
 
   const handleFileUpload = async (event: any) => {
-    const file = event.target.files?.[0];
+    const file = event.target?.files?.[0];
+    if (event.target) {
+      event.target.value = "";
+    }
     if (!file) return;
 
     if (Platform.OS === "web" && typeof window !== "undefined") {
@@ -270,14 +361,21 @@ export default function QrCodeModal({
         const objectUrl = URL.createObjectURL(file);
         img.onload = () => {
           try {
+            const rawW = img.naturalWidth || img.width;
+            const rawH = img.naturalHeight || img.height;
+            const scale = Math.min(1, 1000 / Math.max(rawW, rawH, 1));
             const canvas = document.createElement("canvas");
-            canvas.width = img.naturalWidth || img.width;
-            canvas.height = img.naturalHeight || img.height;
+            canvas.width = Math.max(1, Math.round(rawW * scale));
+            canvas.height = Math.max(1, Math.round(rawH * scale));
             const ctx = canvas.getContext("2d");
             if (ctx) {
-              ctx.drawImage(img, 0, 0);
+              ctx.fillStyle = "#FFFFFF";
+              ctx.fillRect(0, 0, canvas.width, canvas.height);
+              ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
               const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-              const code = jsQR(imageData.data, imageData.width, imageData.height);
+              const code = jsQR(imageData.data, imageData.width, imageData.height, {
+                inversionAttempts: "attemptBoth",
+              });
               if (code && code.data) {
                 handleScanDetected(code.data);
                 URL.revokeObjectURL(objectUrl);
@@ -310,7 +408,15 @@ export default function QrCodeModal({
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={handleClose}>
-      <View style={styles.overlay}>
+      <View
+        style={[
+          styles.overlay,
+          {
+            paddingTop: Math.max(insets.top + 10, 14),
+            paddingBottom: Math.max(insets.bottom + 10, 14),
+          },
+        ]}
+      >
         <View style={styles.card}>
           <TouchableOpacity
             onPress={handleClose}
@@ -321,18 +427,27 @@ export default function QrCodeModal({
             <Ionicons name="close" size={21} color="#A1A1A1" />
           </TouchableOpacity>
 
-          <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
+          <ScrollView
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={[
+              styles.content,
+              isCompactPhone && styles.contentCompact,
+              { paddingBottom: Math.max(insets.bottom + 12, 18) },
+            ]}
+          >
             {activeTab === "show" ? (
               <View style={styles.installContent}>
-                <View style={styles.benefitPills}>
+                <View style={[styles.benefitPills, isCompactPhone && styles.benefitPillsCompact]}>
                   <Text style={[styles.benefitPill, styles.benefitPillPeach]}>Birthday reminders</Text>
                   <Text style={[styles.benefitPill, styles.benefitPillPink]}>Tributes anywhere</Text>
                   <Text style={[styles.benefitPill, styles.benefitPillMint]}>Installs in seconds</Text>
                 </View>
 
-                <Text style={styles.installTitle}>Take your memories{"\n"}with you</Text>
+                <Text style={[styles.installTitle, isCompactPhone && styles.installTitleCompact]}>
+                  Take your memories{"\n"}with you
+                </Text>
 
-                <View style={styles.qrWrapper}>
+                <View style={[styles.qrWrapper, isCompactPhone && styles.qrWrapperCompact]}>
                   <QRCodeSvg
                     value={appUrl}
                     size={qrSize}
@@ -341,7 +456,7 @@ export default function QrCodeModal({
                   />
                 </View>
 
-                <View style={styles.installSteps}>
+                <View style={[styles.installSteps, isCompactPhone && styles.installStepsCompact]}>
                   <View style={styles.installStep}>
                     <Text style={[styles.stepNumber, styles.stepNumberMint]}>1</Text>
                     <Text style={styles.stepLabel}>Open your camera</Text>
@@ -418,12 +533,16 @@ export default function QrCodeModal({
                       muted
                       autoPlay
                       style={{
+                        position: "absolute",
+                        top: 0,
+                        left: 0,
                         width: "100%",
                         height: 220,
                         objectFit: "cover",
                         borderRadius: 14,
                         backgroundColor: "#09090B",
-                        display: cameraActive ? "block" : "none",
+                        opacity: cameraActive ? 1 : 0,
+                        pointerEvents: "none",
                       }}
                     />
                   )}
@@ -485,6 +604,14 @@ export default function QrCodeModal({
                   Platform.OS === "web" && (
                     <View style={styles.uploadRow}>
                       <input
+                        ref={cameraCaptureInputRef}
+                        type="file"
+                        accept="image/*"
+                        capture="environment"
+                        style={{ display: "none" }}
+                        onChange={handleFileUpload}
+                      />
+                      <input
                         ref={fileInputRef}
                         type="file"
                         accept="image/*"
@@ -493,11 +620,19 @@ export default function QrCodeModal({
                       />
                       <TouchableOpacity
                         style={styles.uploadBtn}
+                        onPress={() => cameraCaptureInputRef.current?.click()}
+                        activeOpacity={0.8}
+                      >
+                        <Ionicons name="camera-outline" size={15} color="#A1A1AA" />
+                        <Text style={styles.uploadBtnText}>Take Photo of QR</Text>
+                      </TouchableOpacity>
+                      <TouchableOpacity
+                        style={styles.uploadBtn}
                         onPress={() => fileInputRef.current?.click()}
                         activeOpacity={0.8}
                       >
                         <Ionicons name="image-outline" size={15} color="#A1A1AA" />
-                        <Text style={styles.uploadBtnText}>Upload QR Image from Computer</Text>
+                        <Text style={styles.uploadBtnText}>Upload QR Image</Text>
                       </TouchableOpacity>
                     </View>
                   )
@@ -577,6 +712,10 @@ const styles = StyleSheet.create({
     paddingTop: 50,
     paddingBottom: 16,
   },
+  contentCompact: {
+    paddingHorizontal: 16,
+    paddingTop: 38,
+  },
   installContent: {
     alignItems: "center",
   },
@@ -587,6 +726,10 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 12,
     marginBottom: 14,
+  },
+  benefitPillsCompact: {
+    marginBottom: 8,
+    paddingHorizontal: 4,
   },
   benefitPill: {
     overflow: "hidden",
@@ -616,6 +759,11 @@ const styles = StyleSheet.create({
     textAlign: "center",
     letterSpacing: -0.3,
   },
+  installTitleCompact: {
+    fontSize: 21,
+    lineHeight: 25,
+    marginBottom: 10,
+  },
   tabContent: {
     alignItems: "center",
     width: "100%",
@@ -641,6 +789,11 @@ const styles = StyleSheet.create({
     marginBottom: 16,
     boxShadow: "0px 8px 16px rgba(0, 0, 0, 0.2)",
   },
+  qrWrapperCompact: {
+    padding: 8,
+    marginBottom: 10,
+    borderRadius: 20,
+  },
   installSteps: {
     flexDirection: "row",
     alignItems: "center",
@@ -648,6 +801,10 @@ const styles = StyleSheet.create({
     flexWrap: "wrap",
     gap: 14,
     marginBottom: 16,
+  },
+  installStepsCompact: {
+    gap: 10,
+    marginBottom: 12,
   },
   installStep: {
     flexDirection: "row",
@@ -831,6 +988,10 @@ const styles = StyleSheet.create({
     fontWeight: "600",
   },
   uploadRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "center",
+    gap: 8,
     marginBottom: 14,
   },
   uploadBtn: {
@@ -907,6 +1068,8 @@ const styles = StyleSheet.create({
   },
   demoButtons: {
     flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "center",
     gap: 10,
   },
   demoBtn: {

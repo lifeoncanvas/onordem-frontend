@@ -28,9 +28,10 @@ export interface GratitudePostData {
 interface GratitudeCardProps {
   post: GratitudePostData;
   onPress?: () => void;
+  onDelete?: () => void;
 }
 
-export default function GratitudeCard({ post, onPress }: GratitudeCardProps) {
+export default function GratitudeCard({ post, onPress, onDelete }: GratitudeCardProps) {
   const [liked, setLiked] = useState(false);
   const [likesCount, setLikesCount] = useState(post.likes);
 
@@ -119,15 +120,28 @@ export default function GratitudeCard({ post, onPress }: GratitudeCardProps) {
             </TouchableOpacity>
           </View>
 
-          <TouchableOpacity
-            onPress={handleShare}
-            activeOpacity={0.7}
-            style={styles.shareBtn}
-            accessibilityRole="button"
-            accessibilityLabel="Share post"
-          >
-            <Ionicons name="share-social-outline" size={18} color={Palette.textSecondary} />
-          </TouchableOpacity>
+          <View style={styles.rightActions}>
+            <TouchableOpacity
+              onPress={handleShare}
+              activeOpacity={0.7}
+              style={styles.shareBtn}
+              accessibilityRole="button"
+              accessibilityLabel="Share post"
+            >
+              <Ionicons name="share-social-outline" size={18} color={Palette.textSecondary} />
+            </TouchableOpacity>
+            {onDelete ? (
+              <TouchableOpacity
+                onPress={onDelete}
+                activeOpacity={0.7}
+                style={styles.deleteBtn}
+                accessibilityRole="button"
+                accessibilityLabel={`Delete gratitude card for ${post.mentorName}`}
+              >
+                <Ionicons name="trash-outline" size={17} color="#F87171" />
+              </TouchableOpacity>
+            ) : null}
+          </View>
         </View>
       </View>
     </TouchableOpacity>
@@ -209,6 +223,8 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
+    flexWrap: "wrap",
+    gap: 8,
     paddingTop: 10,
     borderTopWidth: 1,
     borderTopColor: "rgba(255, 255, 255, 0.06)",
@@ -216,14 +232,20 @@ const styles = StyleSheet.create({
   leftActions: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 16,
+    flexWrap: "wrap",
+    gap: 10,
+  },
+  rightActions: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
   },
   actionBtn: {
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
-    paddingVertical: 4,
-    paddingHorizontal: 8,
+    paddingVertical: 6,
+    paddingHorizontal: 10,
     borderRadius: 8,
     backgroundColor: "rgba(255, 255, 255, 0.04)",
   },
@@ -237,11 +259,19 @@ const styles = StyleSheet.create({
     color: Palette.accentPink,
   },
   shareBtn: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
+    width: 34,
+    height: 34,
+    borderRadius: 17,
     alignItems: "center",
     justifyContent: "center",
     backgroundColor: "rgba(255, 255, 255, 0.04)",
+  },
+  deleteBtn: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "rgba(248, 113, 113, 0.12)",
   },
 });
