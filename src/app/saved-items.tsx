@@ -2,7 +2,9 @@ import React, { useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
+  Animated,
   Image,
+  KeyboardAvoidingView,
   Platform,
   Pressable,
   ScrollView,
@@ -29,6 +31,73 @@ import type { WallItem } from "@/types/memoryWall";
 
 type TabFilter = "all" | "memories" | "lessons" | "stories";
 
+const SAVED_ITEM_FILTERS: {
+  id: TabFilter;
+  label: string;
+  icon: keyof typeof Ionicons.glyphMap;
+  iconColor: string;
+}[] = [
+  { id: "all", label: "All", icon: "sparkles", iconColor: Palette.accentGold },
+  { id: "memories", label: "Memories", icon: "camera-outline", iconColor: Palette.accentPink },
+  { id: "lessons", label: "Lessons", icon: "bulb-outline", iconColor: Palette.accentSky },
+  { id: "stories", label: "Stories", icon: "bookmark-outline", iconColor: Palette.accentMint },
+];
+
+function SavedItemFilterPill({
+  tab,
+  isActive,
+  onPress,
+}: {
+  tab: (typeof SAVED_ITEM_FILTERS)[number];
+  isActive: boolean;
+  onPress: () => void;
+}) {
+  const scale = useMemo(() => new Animated.Value(1), []);
+
+  useEffect(() => {
+    Animated.spring(scale, {
+      toValue: isActive ? 1.05 : 1,
+      speed: 24,
+      bounciness: 6,
+      useNativeDriver: Platform.OS !== "web",
+    }).start();
+  }, [isActive, scale]);
+
+  return (
+    <Animated.View style={{ transform: [{ scale }] }}>
+      <TouchableOpacity
+        style={[styles.pill, isActive ? styles.pillActive : styles.pillInactive]}
+        onPress={onPress}
+        activeOpacity={0.75}
+        accessibilityRole="button"
+        accessibilityLabel={`${tab.label} filter`}
+        accessibilityState={{ selected: isActive }}
+      >
+        <View
+          style={[
+            styles.pillIconBadge,
+            isActive ? styles.pillIconBadgeActive : styles.pillIconBadgeInactive,
+          ]}
+        >
+          <Ionicons
+            name={tab.icon}
+            size={14}
+            color={isActive ? "#3B0B14" : tab.iconColor}
+          />
+        </View>
+        <Text
+          style={[
+            styles.pillText,
+            isActive ? styles.pillTextActive : styles.pillTextInactive,
+          ]}
+        >
+          {tab.label}
+        </Text>
+      </TouchableOpacity>
+    </Animated.View>
+  );
+}
+
 export default function SavedItemsScreen() {
   const insets = useSafeAreaInsets();
   const { section } = useLocalSearchParams<{ section?: string }>();
@@ -47,7 +116,6 @@ export default function SavedItemsScreen() {
   const [searchQuery, setSearchQuery] = useState("");
   const [sampleHeartSaved, setSampleHeartSaved] = useState(false);
   const [remindersEnabled, setRemindersEnabled] = useState(false);
-  const [sortAscending, setSortAscending] = useState(false);
 
   const syncStories = () => {
     const savedIds = new Set(storyBookmarkService.getBookmarkedStoryIds());
@@ -137,8 +205,8 @@ export default function SavedItemsScreen() {
           return title.includes(query) || mentor.includes(query);
         })
       : pinnedItems;
-    return sortAscending ? [...list].reverse() : list;
-  }, [pinnedItems, query, sortAscending]);
+    return list;
+  }, [pinnedItems, query]);
 
   const filteredLessons = useMemo(() => {
     const list = query
@@ -149,8 +217,8 @@ export default function SavedItemsScreen() {
           );
         })
       : savedLessons;
-    return sortAscending ? [...list].reverse() : list;
-  }, [savedLessons, query, sortAscending]);
+    return list;
+  }, [savedLessons, query]);
 
   const filteredStories = useMemo(() => {
     const list = query
@@ -161,8 +229,8 @@ export default function SavedItemsScreen() {
           );
         })
       : stories;
-    return sortAscending ? [...list].reverse() : list;
-  }, [stories, query, sortAscending]);
+    return list;
+  }, [stories, query]);
 
   const removeBookmark = (story: Story) => {
     Alert.alert("Remove saved story?", story.title, [
@@ -236,10 +304,12 @@ export default function SavedItemsScreen() {
         <View style={styles.headerRightPlaceholder} />
       </View>
 
-      <ScrollView
-        contentContainerStyle={styles.content}
-        showsVerticalScrollIndicator={false}
-      >
+      <KeyboardAvoidingView behavior="padding" style={styles.flex}>
+        <ScrollView
+          contentContainerStyle={styles.content}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+        >
         {/* Collection Tracker Card */}
         <View style={styles.collectionCard}>
           <View style={styles.collectionCardRow}>
@@ -289,67 +359,22 @@ export default function SavedItemsScreen() {
           )}
         </View>
 
-        {/* Filter Pills and Sort Icon */}
+        {/* Filter Pills */}
         <View style={styles.filterRow}>
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={styles.pillsScroll}
           >
-            {(
-              [
-                { id: "all", label: "All", icon: "sparkles", iconColor: Palette.accentGold },
-                { id: "memories", label: "Memories", icon: "camera-outline", iconColor: Palette.accentPink },
-                { id: "lessons", label: "Lessons", icon: "bulb-outline", iconColor: Palette.accentSky },
-                { id: "stories", label: "Stories", icon: "bookmark-outline", iconColor: Palette.accentMint },
-              ] as const
-            ).map((tab) => {
-              const isActive = activeTab === tab.id;
-              return (
-                <TouchableOpacity
-                  key={tab.id}
-                  style={[styles.pill, isActive ? styles.pillActive : styles.pillInactive]}
-                  onPress={() => setActiveTab(tab.id)}
-                  activeOpacity={0.8}
-                >
-                  <View
-                    style={[
-                      styles.pillIconBadge,
-                      isActive ? styles.pillIconBadgeActive : styles.pillIconBadgeInactive,
-                    ]}
-                  >
-                    <Ionicons
-                      name={tab.icon as any}
-                      size={14}
-                      color={isActive ? "#3B0B14" : tab.iconColor}
-                    />
-                  </View>
-                  <Text
-                    style={[
-                      styles.pillText,
-                      isActive ? styles.pillTextActive : styles.pillTextInactive,
-                    ]}
-                  >
-                    {tab.label}
-                  </Text>
-                </TouchableOpacity>
-              );
-            })}
+            {SAVED_ITEM_FILTERS.map((tab) => (
+              <SavedItemFilterPill
+                key={tab.id}
+                tab={tab}
+                isActive={activeTab === tab.id}
+                onPress={() => setActiveTab(tab.id)}
+              />
+            ))}
           </ScrollView>
-
-          <TouchableOpacity
-            style={styles.sortButton}
-            onPress={() => setSortAscending((prev) => !prev)}
-            activeOpacity={0.7}
-            accessibilityRole="button"
-            accessibilityLabel="Sort saved items"
-          >
-            <Ionicons
-              name={sortAscending ? "arrow-up" : "swap-vertical"}
-              size={17}
-              color={Palette.accentSky}
-            />
-          </TouchableOpacity>
         </View>
 
         {loadError ? (
@@ -698,7 +723,8 @@ export default function SavedItemsScreen() {
         )}
         {/* Extra Bottom Padding for floating nav */}
         <View style={{ height: Math.max(insets.bottom + 72, 110) }} />
-      </ScrollView>
+        </ScrollView>
+      </KeyboardAvoidingView>
 
       {/* Floating Bottom Navigation Bar (Active: Saved) */}
       <BottomNavigation activeTab="saved" />
@@ -794,6 +820,9 @@ function getUserItems(): WallItem[] {
 }
 
 const styles = StyleSheet.create({
+  flex: {
+    flex: 1,
+  },
   safeArea: {
     flex: 1,
     backgroundColor: Palette.iceWhite,
@@ -974,18 +1003,6 @@ const styles = StyleSheet.create({
     color: "#111111",
     fontWeight: "800",
   },
-  sortButton: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: "#1A1A1A",
-    borderWidth: 1,
-    borderColor: "rgba(255, 255, 255, 0.12)",
-    alignItems: "center",
-    justifyContent: "center",
-    marginLeft: 8,
-  },
-
   // Section Headers
   sectionContainer: {
     marginTop: 18,

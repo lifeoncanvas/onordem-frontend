@@ -605,10 +605,12 @@ const styles = StyleSheet.create({
   },
   secondaryActionsRow: {
     flexDirection: "row",
+    flexWrap: "wrap",
     gap: 10,
   },
   secondaryActionBtn: {
     flex: 1,
+    minWidth: 120,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",

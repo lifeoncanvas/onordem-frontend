@@ -653,10 +653,12 @@ const styles = StyleSheet.create({
   // Photos panel
   photoActionsRow: {
     flexDirection: "row",
+    flexWrap: "wrap",
     gap: 10,
   },
   photoGalleryBtn: {
     flex: 2,
+    minWidth: 140,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
@@ -672,6 +674,7 @@ const styles = StyleSheet.create({
   },
   photoRemoveBtn: {
     flex: 1,
+    minWidth: 100,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",

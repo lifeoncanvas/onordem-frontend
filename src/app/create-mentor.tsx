@@ -223,9 +223,10 @@ const styles = StyleSheet.create({
   chipTextSelected: { color: Palette.pureWhite },
   multiline: { minHeight: 92, paddingTop: 12 },
   quoteInput: { minHeight: 74 },
-  actions: { flexDirection: "row", gap: 10, marginTop: 8 },
+  actions: { flexDirection: "row", flexWrap: "wrap", gap: 10, marginTop: 8 },
   cancelButton: {
     flex: 1,
+    minWidth: 120,
     height: 50,
     alignItems: "center",
     justifyContent: "center",
@@ -236,6 +237,7 @@ const styles = StyleSheet.create({
   cancelText: { color: Palette.deepTeal, fontWeight: "700" },
   saveButton: {
     flex: 1,
+    minWidth: 120,
     height: 50,
     flexDirection: "row",
     gap: 7,

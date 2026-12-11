@@ -1,5 +1,7 @@
-import React from "react";
+import React, { useEffect, useMemo } from "react";
 import {
+  Animated,
+  Platform,
   ScrollView,
   StyleSheet,
   Text,
@@ -14,6 +16,63 @@ interface CategoryListProps {
   categories: CategoryItem[];
   selectedCategory: RelationshipType;
   onSelectCategory: (category: RelationshipType) => void;
+}
+
+interface CategoryChipProps {
+  category: CategoryItem;
+  isSelected: boolean;
+  onSelect: (category: RelationshipType) => void;
+}
+
+function CategoryChip({ category, isSelected, onSelect }: CategoryChipProps) {
+  const scale = useMemo(() => new Animated.Value(1), []);
+
+  useEffect(() => {
+    Animated.spring(scale, {
+      toValue: isSelected ? 1.05 : 1,
+      speed: 24,
+      bounciness: 6,
+      useNativeDriver: Platform.OS !== "web",
+    }).start();
+  }, [isSelected, scale]);
+
+  return (
+    <Animated.View style={{ transform: [{ scale }] }}>
+      <TouchableOpacity
+        onPress={() => onSelect(category.key)}
+        activeOpacity={0.78}
+        style={[
+          styles.chip,
+          isSelected ? styles.chipSelected : styles.chipUnselected,
+        ]}
+        accessibilityRole="button"
+        accessibilityLabel={`Filter by ${category.label}`}
+        accessibilityState={{ selected: isSelected }}
+      >
+        <View
+          style={[
+            styles.iconWrap,
+            isSelected ? styles.iconWrapSelected : styles.iconWrapUnselected,
+          ]}
+        >
+          <Ionicons
+            name={category.iconName as keyof typeof Ionicons.glyphMap}
+            size={15}
+            color={getCategoryAccent(category.label)}
+          />
+        </View>
+
+        <Text
+          style={[
+            styles.chipLabel,
+            isSelected ? styles.chipLabelSelected : styles.chipLabelUnselected,
+          ]}
+        >
+          {category.label}
+        </Text>
+      </TouchableOpacity>
+    </Animated.View>
+  );
 }
 
 export default function CategoryList({
@@ -41,45 +100,14 @@ export default function CategoryList({
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
       >
-        {categories.map((cat) => {
-          const isSelected = selectedCategory === cat.key;
-          return (
-            <TouchableOpacity
-              key={cat.key}
-              onPress={() => onSelectCategory(cat.key)}
-              activeOpacity={0.78}
-              style={[
-                styles.chip,
-                isSelected ? styles.chipSelected : styles.chipUnselected,
-              ]}
-              accessibilityRole="button"
-              accessibilityLabel={`Filter by ${cat.label}`}
-              accessibilityState={{ selected: isSelected }}
-            >
-              <View
-                style={[
-                  styles.iconWrap,
-                  isSelected ? styles.iconWrapSelected : styles.iconWrapUnselected,
-                ]}
-              >
-                <Ionicons
-                  name={cat.iconName as keyof typeof Ionicons.glyphMap}
-                  size={15}
-                  color={getCategoryAccent(cat.label)}
-                />
-              </View>
-
-              <Text
-                style={[
-                  styles.chipLabel,
-                  isSelected ? styles.chipLabelSelected : styles.chipLabelUnselected,
-                ]}
-              >
-                {cat.label}
-              </Text>
-            </TouchableOpacity>
-          );
-        })}
+        {categories.map((category) => (
+          <CategoryChip
+            key={category.key}
+            category={category}
+            isSelected={selectedCategory === category.key}
+            onSelect={onSelectCategory}
+          />
+        ))}
       </ScrollView>
     </View>
   );

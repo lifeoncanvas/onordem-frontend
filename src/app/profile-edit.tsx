@@ -419,9 +419,10 @@ const styles = StyleSheet.create({
     backgroundColor: "#FCE8E5",
   },
   errorText: { flex: 1, color: "#9E2A2B", fontSize: 12, lineHeight: 17 },
-  actions: { flexDirection: "row", gap: 10, marginTop: 4 },
+  actions: { flexDirection: "row", flexWrap: "wrap", gap: 10, marginTop: 4 },
   cancelButton: {
     flex: 1,
+    minWidth: 120,
     minHeight: 49,
     alignItems: "center",
     justifyContent: "center",
@@ -433,6 +434,7 @@ const styles = StyleSheet.create({
   cancelText: { color: Palette.deepTeal, fontSize: 13, fontWeight: "700" },
   saveButton: {
     flex: 1,
+    minWidth: 120,
     minHeight: 49,
     alignItems: "center",
     justifyContent: "center",

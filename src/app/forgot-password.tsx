@@ -685,30 +685,36 @@ export default function ForgotPasswordScreen() {
       >
         <View style={[styles.modalOverlay, { paddingBottom: Math.max(insets.bottom + 16, 24) }]}>
           <View style={styles.modalCard}>
-            <View style={styles.modalIconCircle}>
-              <Ionicons name="checkmark" size={38} color={THEME.primary} />
-            </View>
-
-            <Text style={styles.modalTitle}>Successful</Text>
-            <Text style={styles.modalSubtitle}>
-              Congratulations! Your password has been changed. Click continue to login
-            </Text>
-
-            <TouchableOpacity
-              onPress={() => {
-                setIsSuccessModalVisible(false);
-                router.replace("/login");
-              }}
-              activeOpacity={0.88}
-              style={[
-                styles.primaryButton,
-                styles.modalButton,
-              ]}
-              accessibilityRole="button"
-              accessibilityLabel="Continue to Login"
+            <ScrollView
+              showsVerticalScrollIndicator={false}
+              bounces={false}
+              contentContainerStyle={styles.modalCardScroll}
             >
-              <Text style={styles.primaryButtonText}>Continue to Login</Text>
-            </TouchableOpacity>
+              <View style={styles.modalIconCircle}>
+                <Ionicons name="checkmark" size={38} color={THEME.primary} />
+              </View>
+
+              <Text style={styles.modalTitle}>Successful</Text>
+              <Text style={styles.modalSubtitle}>
+                Congratulations! Your password has been changed. Click continue to login
+              </Text>
+
+              <TouchableOpacity
+                onPress={() => {
+                  setIsSuccessModalVisible(false);
+                  router.replace("/login");
+                }}
+                activeOpacity={0.88}
+                style={[
+                  styles.primaryButton,
+                  styles.modalButton,
+                ]}
+                accessibilityRole="button"
+                accessibilityLabel="Continue to Login"
+              >
+                <Text style={styles.primaryButtonText}>Continue to Login</Text>
+              </TouchableOpacity>
+            </ScrollView>
           </View>
         </View>
       </Modal>
@@ -1050,12 +1056,13 @@ const styles = StyleSheet.create({
     paddingBottom: 24,
   },
   modalCard: {
+    width: "100%",
+    maxWidth: 440,
+    maxHeight: "90%",
+    alignSelf: "center",
     backgroundColor: THEME.card,
     borderRadius: 28,
-    paddingHorizontal: 24,
-    paddingTop: 32,
-    paddingBottom: 24,
-    alignItems: "center",
+    overflow: "hidden",
     ...Platform.select({
       ios: {
         boxShadow: `0px 8px 24px ${alphaColor(THEME.heading, 0.2)}`,
@@ -1065,6 +1072,12 @@ const styles = StyleSheet.create({
       },
       default: {},
     }),
+  },
+  modalCardScroll: {
+    paddingHorizontal: 24,
+    paddingTop: 32,
+    paddingBottom: 24,
+    alignItems: "center",
   },
   modalIconCircle: {
     width: 76,
