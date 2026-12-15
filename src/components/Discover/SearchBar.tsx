@@ -21,7 +21,7 @@ export default function SearchBar({
   value,
   onChangeText,
   onClear,
-  placeholder = "Search a person, a memory, or a lesson…",
+  placeholder = "Search a person, a memory, or a lesson",
   isFiltered = false,
   onFilterPress,
 }: SearchBarProps) {
@@ -81,7 +81,7 @@ export default function SearchBar({
           <Ionicons
             name={isFiltered ? "options" : "options-outline"}
             size={18}
-            color={isFiltered ? Palette.pureWhite : Palette.deepTeal}
+            color="#111111"
           />
           {isFiltered && <View style={styles.filterDot} />}
         </TouchableOpacity>
@@ -96,32 +96,31 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingHorizontal: 20,
     gap: 10,
-    marginBottom: 18,
+    marginBottom: 14,
   },
   inputContainer: {
     flex: 1,
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: Palette.surfaceElevated,
-    borderRadius: 24,
-    paddingHorizontal: 14,
-    height: 48,
-    borderWidth: 1.2,
-    borderColor: Palette.borderSubtle,
-    boxShadow: "0px 2px 8px rgba(0, 0, 0, 0.05)",
+    backgroundColor: "#161618",
+    borderRadius: 25,
+    paddingHorizontal: 15,
+    minHeight: 50,
+    borderWidth: 1,
+    borderColor: "rgba(255, 255, 255, 0.09)",
   },
   inputContainerActive: {
-    borderColor: Palette.oceanTeal,
-    backgroundColor: Palette.surfaceElevated,
+    borderColor: "#7DD3FC",
+    backgroundColor: "#1A1A1E",
   },
   searchIcon: {
-    marginRight: 8,
+    marginRight: 9,
   },
   input: {
     flex: 1,
     fontSize: 14,
     color: Palette.deepTeal,
-    paddingVertical: 8,
+    paddingVertical: 10,
   },
   clearBtn: {
     padding: 4,
@@ -130,17 +129,15 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: 24,
-    backgroundColor: Palette.pureWhite,
+    backgroundColor: "#FFFFFF",
     justifyContent: "center",
     alignItems: "center",
-    borderWidth: 1.2,
-    borderColor: Palette.borderSubtle,
-    boxShadow: "0px 2px 8px rgba(0, 0, 0, 0.05)",
     position: "relative",
   },
   filterBtnActive: {
-    backgroundColor: Palette.oceanTeal,
-    borderColor: Palette.oceanTeal,
+    backgroundColor: "#FFFFFF",
+    borderWidth: 2,
+    borderColor: "#7DD3FC",
   },
   filterDot: {
     position: "absolute",

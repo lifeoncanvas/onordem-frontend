@@ -20,14 +20,15 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
-import { router } from "expo-router";
+import { router, usePathname } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 
 import { AppFonts, Layout, Palette, SystemColors, TextStyles, alphaColor } from "@/constants/theme";
 import { deleteAccount, signOut } from "@/services/auth";
 import { memoryService } from "@/services/memoryService";
 import { themeService, type AppearancePreference } from "@/services/themeService";
-import { LANGUAGES, languageService, useLanguage, useT, type StringKey } from "@/i18n";
+import { getLanguageMeta, useLanguage, useT, type StringKey } from "@/i18n";
+import { LanguagePickerModal } from "@/components/common/LanguageFooterSection";
 
 type SettingsIcon = keyof typeof Ionicons.glyphMap;
 type ModalId = "privacy" | "notifications" | "autocorrect" | "blocked" | "help";
@@ -51,11 +52,14 @@ function useAppearancePreference(): AppearancePreference {
 
 export default function SettingsScreen() {
   const insets = useSafeAreaInsets();
+  const pathname = usePathname();
   const t = useT();
   const language = useLanguage();
   const appearance = useAppearancePreference();
 
   const [activeModal, setActiveModal] = useState<ModalId | null>(null);
+  const [languageModalOpen, setLanguageModalOpen] = useState(false);
+  const selectedLanguage = getLanguageMeta(language);
 
   const [autoCorrectEnabled, setAutoCorrectEnabled] = useState(true);
   const [grammarCheckEnabled, setGrammarCheckEnabled] = useState(true);
@@ -203,20 +207,29 @@ export default function SettingsScreen() {
 
         {/* Language */}
         <Text style={styles.groupTitle}>{t("settings.language")}</Text>
-        <View style={styles.group} accessibilityRole="radiogroup" accessibilityLabel={t("settings.language")}>
-          {LANGUAGES.map((option, index) => (
-            <ChoiceRow
-              key={option.id}
-              icon="language"
-              label={option.nativeName}
-              detail={option.nativeName === option.englishName ? undefined : option.englishName}
-              selected={language === option.id}
-              onPress={() => languageService.set(option.id)}
-              last={index === LANGUAGES.length - 1}
-            />
-          ))}
+        <View style={styles.group}>
+          <TouchableOpacity
+            style={styles.row}
+            onPress={() => setLanguageModalOpen(true)}
+            activeOpacity={0.7}
+            accessibilityRole="button"
+            accessibilityLabel={`${t("settings.language")}: ${selectedLanguage.nativeName}`}
+          >
+            <View style={[styles.iconWrap, styles.langBadgeWrap]}>
+              <Text style={styles.langBadgeText}>{selectedLanguage.badge}</Text>
+            </View>
+            <View style={styles.rowText}>
+              <Text style={styles.rowTitle}>{selectedLanguage.nativeName}</Text>
+              <Text style={styles.rowSubtitle}>
+                {selectedLanguage.nativeName === selectedLanguage.englishName
+                  ? selectedLanguage.country
+                  : `${selectedLanguage.englishName} · ${selectedLanguage.country}`}
+              </Text>
+            </View>
+            <Ionicons name="chevron-forward" size={17} color={SystemColors.tertiaryLabel} />
+          </TouchableOpacity>
         </View>
-        {language === "hi" ? <Text style={styles.groupFooter}>{t("settings.language.footer")}</Text> : null}
+        <Text style={styles.groupFooter}>{t("settings.language.footer", { lang: language })}</Text>
 
         {/* Account & preferences */}
         <Text style={[styles.groupTitle, styles.groupTitleSpaced]}>{t("settings.account")}</Text>
@@ -429,6 +442,13 @@ export default function SettingsScreen() {
           <HelpCard icon="mail-outline" color={SystemColors.pink} title={t("settings.help.contact")} body="support@honouryourmentor.com" />
         </View>
       </SettingsSheet>
+      {/* Language Picker */}
+      <LanguagePickerModal
+        visible={languageModalOpen}
+        onClose={() => setLanguageModalOpen(false)}
+        targetPage={pathname || "/settings"}
+        title={t("settings.title")}
+      />
     </SafeAreaView>
   );
 }
@@ -664,9 +684,11 @@ const styles = StyleSheet.create({
   },
   rowBorder: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: SystemColors.separator },
   iconWrap: { width: 32, height: 32, borderRadius: 8, alignItems: "center", justifyContent: "center" },
+  langBadgeWrap: { backgroundColor: SystemColors.tertiarySystemFill },
+  langBadgeText: { fontSize: 12, fontWeight: "700", color: SystemColors.label },
   rowText: { flex: 1 },
-  rowTitle: { ...TextStyles.body, fontFamily: AppFonts.body, color: SystemColors.label },
-  rowSubtitle: { ...TextStyles.footnote, fontFamily: AppFonts.body, color: Palette.textMuted, marginTop: 1 },
+  rowTitle: { ...TextStyles.body, fontFamily: AppFonts.body, color: SystemColors.label, textAlign: "left" },
+  rowSubtitle: { ...TextStyles.footnote, fontFamily: AppFonts.body, color: Palette.textMuted, marginTop: 1, textAlign: "left" },
 
   modalOverlay: { flex: 1, justifyContent: "flex-end", alignItems: "center" },
   modalBackdrop: { ...StyleSheet.absoluteFill, backgroundColor: "rgba(0, 0, 0, 0.45)" },

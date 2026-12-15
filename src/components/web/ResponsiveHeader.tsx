@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { View, Text, TouchableOpacity, StyleSheet, Image, Platform } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { router, usePathname } from "expo-router";
@@ -6,7 +6,13 @@ import { useResponsive } from "@/hooks/useResponsive";
 import { useQrModal } from "@/context/QrModalContext";
 import { Palette, SystemColors, alphaColor } from "@/constants/theme";
 import { signOut } from "@/services/auth";
-import { useT, type StringKey } from "@/i18n";
+import { getLanguageMeta, useLanguage, useT, type StringKey } from "@/i18n";
+import { LanguagePickerModal } from "@/components/common/LanguageFooterSection";
+import {
+  buildLanguagePath,
+  extractLanguageFromPath,
+  stripLanguagePrefix,
+} from "@/utils/i18nRouting";
 
 interface ResponsiveHeaderProps {
   onOpenQrModal?: () => void;
@@ -14,7 +20,8 @@ interface ResponsiveHeaderProps {
 
 const NAV_LINKS: { labelKey: StringKey; path: string; icon: keyof typeof Ionicons.glyphMap }[] = [
   { labelKey: "nav.home", path: "/home", icon: "home-outline" },
-  { labelKey: "nav.memoryWall", path: "/memory-wall", icon: "images-outline" },
+  { labelKey: "nav.kindness", path: "/kindness", icon: "videocam-outline" },
+  { labelKey: "nav.donate", path: "/donate", icon: "medkit-outline" },
   { labelKey: "nav.discover", path: "/discover", icon: "compass-outline" },
   { labelKey: "nav.create", path: "/create", icon: "add-circle-outline" },
 ];
@@ -24,6 +31,8 @@ export default function ResponsiveHeader({ onOpenQrModal }: ResponsiveHeaderProp
   const { openQrModal } = useQrModal();
   const pathname = usePathname();
   const t = useT();
+  const activeLang = useLanguage();
+  const [langModalOpen, setLangModalOpen] = useState(false);
 
   // Only show desktop top bar on Web when screen is tablet or desktop, and only after client mount
   // to avoid React 19 hydration mismatch (Error #418) during SSR static export
@@ -33,15 +42,22 @@ export default function ResponsiveHeader({ onOpenQrModal }: ResponsiveHeaderProp
 
   const handleOpenQr = () => {
     if (onOpenQrModal) onOpenQrModal();
-    else openQrModal("https://honodem.com");
+    else openQrModal("https://honodem.com", "show");
   };
 
+  const cleanPath = stripLanguagePrefix(pathname);
+  const pathHasLang = extractLanguageFromPath(pathname) !== null;
+  const resolveNavPath = (target: string) =>
+    pathHasLang ? buildLanguagePath(activeLang, target) : target;
+
   const isAuthRoute =
-    pathname === "/onboarding" ||
-    pathname === "/login" ||
-    pathname === "/register" ||
-    pathname === "/forgot-password" ||
-    pathname === "/";
+    cleanPath === "/onboarding" ||
+    cleanPath === "/login" ||
+    cleanPath === "/register" ||
+    cleanPath === "/forgot-password" ||
+    cleanPath === "/";
+
+  const activeLangMeta = getLanguageMeta(activeLang);
 
   return (
     <View style={styles.headerWrapper}>
@@ -49,7 +65,7 @@ export default function ResponsiveHeader({ onOpenQrModal }: ResponsiveHeaderProp
         {/* Left: Brand Identity */}
         <TouchableOpacity
           style={styles.brandRow}
-          onPress={() => router.push(isAuthRoute ? "/onboarding" : "/home")}
+          onPress={() => router.push(resolveNavPath(isAuthRoute ? "/onboarding" : "/home") as never)}
           activeOpacity={0.8}
           accessibilityRole="link"
           accessibilityLabel="Honour Your Mentor"
@@ -69,12 +85,12 @@ export default function ResponsiveHeader({ onOpenQrModal }: ResponsiveHeaderProp
         {!isAuthRoute && (
           <View style={styles.navLinks} accessibilityRole="tablist">
             {NAV_LINKS.map((link) => {
-              const isActive = pathname === link.path || (link.path === "/home" && pathname === "/");
+              const isActive = cleanPath === link.path || (link.path === "/home" && cleanPath === "/");
               return (
                 <TouchableOpacity
                   key={link.path}
                   style={[styles.navItem, isActive && styles.navItemActive]}
-                  onPress={() => router.push(link.path as never)}
+                  onPress={() => router.push(resolveNavPath(link.path) as never)}
                   activeOpacity={0.7}
                   accessibilityRole="tab"
                   accessibilityState={{ selected: isActive }}
@@ -95,12 +111,27 @@ export default function ResponsiveHeader({ onOpenQrModal }: ResponsiveHeaderProp
 
         {/* Right: Actions */}
         <View style={styles.rightActions}>
+          {/* Language Switcher Pill */}
+          <TouchableOpacity
+            style={styles.langButton}
+            onPress={() => setLangModalOpen(true)}
+            activeOpacity={0.85}
+            accessibilityRole="button"
+            accessibilityLabel={`Language: ${activeLangMeta.nativeName}`}
+          >
+            <Ionicons name="globe-outline" size={14} color={SystemColors.label} />
+            <Text style={styles.langCodeText}>
+              {isDesktop ? activeLangMeta.nativeName : activeLang === "hn" ? "HI" : activeLang.toUpperCase()}
+            </Text>
+            <Ionicons name="chevron-down" size={12} color={SystemColors.secondaryLabel} />
+          </TouchableOpacity>
+
           {isAuthRoute ? (
             <View style={styles.authActionsRow}>
-              {pathname !== "/login" && (
+              {cleanPath !== "/login" && (
                 <TouchableOpacity
                   style={styles.authGhostBtn}
-                  onPress={() => router.push("/login")}
+                  onPress={() => router.push(resolveNavPath("/login") as never)}
                   activeOpacity={0.8}
                   accessibilityRole="button"
                 >
@@ -108,10 +139,10 @@ export default function ResponsiveHeader({ onOpenQrModal }: ResponsiveHeaderProp
                 </TouchableOpacity>
               )}
 
-              {pathname !== "/register" && (
+              {cleanPath !== "/register" && (
                 <TouchableOpacity
                   style={styles.authPrimaryBtn}
-                  onPress={() => router.push("/register")}
+                  onPress={() => router.push(resolveNavPath("/register") as never)}
                   activeOpacity={0.85}
                   accessibilityRole="button"
                 >
@@ -143,7 +174,7 @@ export default function ResponsiveHeader({ onOpenQrModal }: ResponsiveHeaderProp
 
               <TouchableOpacity
                 style={styles.iconBtn}
-                onPress={() => router.push("/settings")}
+                onPress={() => router.push(resolveNavPath("/settings") as never)}
                 activeOpacity={0.8}
                 accessibilityRole="button"
                 accessibilityLabel={t("nav.settings")}
@@ -153,7 +184,7 @@ export default function ResponsiveHeader({ onOpenQrModal }: ResponsiveHeaderProp
 
               <TouchableOpacity
                 style={styles.iconBtn}
-                onPress={() => router.push("/profile")}
+                onPress={() => router.push(resolveNavPath("/profile") as never)}
                 activeOpacity={0.8}
                 accessibilityRole="button"
                 accessibilityLabel={t("nav.profile")}
@@ -169,10 +200,11 @@ export default function ResponsiveHeader({ onOpenQrModal }: ResponsiveHeaderProp
                   } catch (err) {
                     console.warn("Sign out error:", err);
                   } finally {
+                    const loginDest = resolveNavPath("/login");
                     if (Platform.OS === "web" && typeof window !== "undefined") {
-                      window.location.href = "/login";
+                      window.location.href = loginDest;
                     } else {
-                      router.replace("/login");
+                      router.replace(loginDest as never);
                     }
                   }
                 }}
@@ -187,6 +219,12 @@ export default function ResponsiveHeader({ onOpenQrModal }: ResponsiveHeaderProp
           )}
         </View>
       </View>
+
+      <LanguagePickerModal
+        visible={langModalOpen}
+        onClose={() => setLangModalOpen(false)}
+        targetPage={pathname}
+      />
     </View>
   );
 }
@@ -257,4 +295,14 @@ const styles = StyleSheet.create({
     backgroundColor: alphaColor(SystemColors.red, 0.12),
   },
   signOutHeaderText: { fontSize: 12, fontWeight: "700", color: SystemColors.red },
+  langButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    backgroundColor: SystemColors.tertiarySystemFill,
+    paddingHorizontal: 11,
+    paddingVertical: 7,
+    borderRadius: 10,
+  },
+  langCodeText: { fontSize: 12.5, fontWeight: "600", color: SystemColors.label },
 });

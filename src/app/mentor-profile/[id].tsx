@@ -864,6 +864,20 @@ export default function MentorProfileScreen() {
               </TouchableOpacity>
 
               <TouchableOpacity
+                onPress={() =>
+                  router.push({
+                    pathname: "/donate" as any,
+                    params: { mentorName: mentor.name },
+                  })
+                }
+                activeOpacity={0.8}
+                style={styles.actionGridBtn}
+              >
+                <Ionicons name="medkit-outline" size={16} color={Palette.accentCoral} />
+                <Text style={styles.actionGridText}>Care Fund</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
                 onPress={handleShareProfile}
                 activeOpacity={0.8}
                 style={styles.actionGridBtn}

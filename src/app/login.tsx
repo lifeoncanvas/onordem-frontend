@@ -22,8 +22,14 @@ import { userProfileService } from "@/services/userProfileService";
 import { memoryService } from "@/services/memoryService";
 import { GoogleLogo } from "@/components/SocialLogos";
 import { signInWithGoogle } from "@/services/auth";
+import { useLanguage, useT } from "@/i18n";
+import { useQrModal } from "@/context/QrModalContext";
+import LanguageFooterSection from "@/components/common/LanguageFooterSection";
 
 export default function Login() {
+  const t = useT();
+  const activeLang = useLanguage();
+  const { openQrModal } = useQrModal();
   const insets = useSafeAreaInsets();
   const { height: windowHeight } = useWindowDimensions();
   const isCompactHeight = windowHeight < 760;
@@ -166,11 +172,11 @@ export default function Login() {
 
             {/* "Welcome Back" */}
             <Text style={styles.title} accessibilityRole="header">
-              Welcome Back
+              {t("auth.welcomeBack")}
             </Text>
 
             {/* Subtitle */}
-            <Text style={styles.subtitle}>Sign in to honour those who shaped you</Text>
+            <Text style={styles.subtitle}>{t("auth.signInSub")}</Text>
           </View>
 
           {/* Input Form Fields */}
@@ -252,10 +258,10 @@ export default function Login() {
             <TouchableOpacity
               style={styles.forgotPasswordContainer}
               activeOpacity={0.6}
-              onPress={() => router.push("/forgot-password")}
+              onPress={() => router.push(`/${activeLang}/forgot-password` as never)}
               accessibilityRole="link"
             >
-              <Text style={styles.forgotPasswordText}>Forgot Password?</Text>
+              <Text style={styles.forgotPasswordText}>{t("auth.forgotPassword")}</Text>
             </TouchableOpacity>
 
             {/* Primary Login Button */}
@@ -271,7 +277,7 @@ export default function Login() {
                 {loading ? (
                   <ActivityIndicator color="#000000" size="small" />
                 ) : (
-                  <Text style={styles.loginButtonText}>Log In</Text>
+                  <Text style={styles.loginButtonText}>{t("auth.logIn")}</Text>
                 )}
               </View>
             </TouchableOpacity>
@@ -279,7 +285,7 @@ export default function Login() {
             {/* Divider OR */}
             <View style={[styles.dividerRow, isCompactHeight && styles.dividerRowCompact]}>
               <View style={styles.dividerLine} />
-              <Text style={styles.dividerText}>or</Text>
+              <Text style={styles.dividerText}>{t("auth.or")}</Text>
               <View style={styles.dividerLine} />
             </View>
 
@@ -290,30 +296,43 @@ export default function Login() {
               activeOpacity={0.85}
               disabled={loading || googleLoading}
               accessibilityRole="button"
-              accessibilityLabel="Sign in with Google"
+              accessibilityLabel={t("auth.continueGoogle")}
             >
               {googleLoading ? (
                 <ActivityIndicator color={SystemColors.label} size="small" />
               ) : (
                 <View style={styles.googleButtonContent}>
                   <GoogleLogo size={20} />
-                  <Text style={styles.googleButtonText}>Continue with Google</Text>
+                  <Text style={styles.googleButtonText}>{t("auth.continueGoogle")}</Text>
                 </View>
               )}
             </TouchableOpacity>
 
             {/* Don't have an account link */}
             <View style={[styles.registerRow, isCompactHeight && styles.registerRowCompact]}>
-              <Text style={styles.registerPrompt}>Don&apos;t have an account? </Text>
+              <Text style={styles.registerPrompt}>{t("auth.noAccount")} </Text>
               <TouchableOpacity
                 activeOpacity={0.6}
-                onPress={() => router.push("/register")}
+                onPress={() => router.push(`/${activeLang}/register` as never)}
                 style={styles.registerTouch}
                 accessibilityRole="link"
               >
-                <Text style={styles.registerLink}>Sign Up</Text>
+                <Text style={styles.registerLink}>{t("auth.signUp")}</Text>
               </TouchableOpacity>
             </View>
+
+            <TouchableOpacity
+              style={{ flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, marginTop: 10 }}
+              onPress={() => openQrModal("https://honodem.com", "scan")}
+              activeOpacity={0.8}
+            >
+              <Ionicons name="scan-outline" size={15} color={SystemColors.blue} />
+              <Text style={{ fontSize: 13, fontWeight: "600", color: SystemColors.blue }}>
+                {t("qr.scanBtn")} / {t("qr.installBtn")}
+              </Text>
+            </TouchableOpacity>
+
+            <LanguageFooterSection compact targetPage="/login" />
 
             {/* Google Account Selector Modal */}
             <Modal

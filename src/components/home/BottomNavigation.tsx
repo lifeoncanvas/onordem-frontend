@@ -2,9 +2,10 @@ import React, { useEffect, useState } from "react";
 import { Keyboard, StyleSheet, Text, TouchableOpacity, View, Platform } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { router } from "expo-router";
+import { router, usePathname } from "expo-router";
 import { Layout, SystemColors } from "@/constants/theme";
-import { useT, type StringKey } from "@/i18n";
+import { useLanguage, useT, type StringKey } from "@/i18n";
+import { buildLanguagePath, extractLanguageFromPath } from "@/utils/i18nRouting";
 
 export type NavTab =
   | "home"
@@ -49,6 +50,11 @@ export default function BottomNavigation({
 }: BottomNavigationProps) {
   const insets = useSafeAreaInsets();
   const t = useT();
+  const activeLang = useLanguage();
+  const pathname = usePathname();
+  const hasLangPrefix = extractLanguageFromPath(pathname) !== null;
+  const resolveTabPath = (dest: string) =>
+    hasLangPrefix ? buildLanguagePath(activeLang, dest) : dest;
   const [keyboardVisible, setKeyboardVisible] = useState(false);
 
   useEffect(() => {
@@ -78,19 +84,19 @@ export default function BottomNavigation({
         return;
       }
       if (activeTab !== "create") {
-        router.push("/create");
+        router.push(resolveTabPath("/create") as never);
       }
       return;
     }
 
     if (tabKey === "home" && activeTab !== "home") {
-      router.push("/home");
+      router.push(resolveTabPath("/home") as never);
     } else if (tabKey === "discover" && activeTab !== "discover") {
-      router.push("/discover");
+      router.push(resolveTabPath("/discover") as never);
     } else if (tabKey === "saved" && activeTab !== "saved") {
-      router.push("/saved-items");
+      router.push(resolveTabPath("/saved-items") as never);
     } else if (tabKey === "profile" && activeTab !== "profile") {
-      router.push("/profile");
+      router.push(resolveTabPath("/profile") as never);
     }
   };
 

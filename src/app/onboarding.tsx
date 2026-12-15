@@ -18,8 +18,13 @@ import { Palette, SystemColors, TextStyles, Layout } from "@/constants/theme";
 import { useReduceMotion } from "@/hooks/useReduceMotion";
 import { useResponsive } from "@/hooks/useResponsive";
 import { useQrModal } from "@/context/QrModalContext";
+import { useLanguage, useT } from "@/i18n";
+import EstablishedStatsSection from "@/components/common/EstablishedStatsSection";
+import LanguageFooterSection from "@/components/common/LanguageFooterSection";
 
 export default function OnboardingScreen() {
+  const t = useT();
+  const activeLang = useLanguage();
   const insets = useSafeAreaInsets();
   const { width: windowWidth, height: windowHeight, isDesktop, isTablet, isMounted } = useResponsive();
   const { openQrModal } = useQrModal();
@@ -197,8 +202,8 @@ export default function OnboardingScreen() {
                 ]}
               >
                 <View style={styles.heroBadge}>
-                  <Ionicons name="sparkles" size={13} color={SystemColors.yellow} />
-                  <Text style={styles.heroBadgeText}>Honour Your Mentors</Text>
+                  <Ionicons name="heart" size={13} color={SystemColors.yellow} />
+                  <Text style={styles.heroBadgeText}>{t("onboarding.badge")}</Text>
                 </View>
 
                 <Text style={styles.desktopMainHeading}>
@@ -207,9 +212,7 @@ export default function OnboardingScreen() {
                 </Text>
 
                 <Text style={styles.desktopDescription}>
-                  A quiet, beautiful sanctuary to preserve cherished memories,
-                  write heartfelt letters, save life-changing advice, and celebrate
-                  the mentors who guided your journey.
+                  {t("onboarding.heroSub")}
                 </Text>
 
                 {/* 3 Core Value Props */}
@@ -250,32 +253,45 @@ export default function OnboardingScreen() {
                   <TouchableOpacity
                     style={styles.desktopPrimaryBtn}
                     activeOpacity={0.88}
-                    onPress={() => router.push("/register")}
+                    onPress={() => router.push(`/${activeLang}/register` as never)}
                   >
-                    <Text style={styles.desktopPrimaryBtnText}>Get Started</Text>
+                    <Text style={styles.desktopPrimaryBtnText}>{t("nav.getStarted")}</Text>
                     <Ionicons name="arrow-forward" size={16} color="#000000" />
                   </TouchableOpacity>
 
                   <TouchableOpacity
                     style={styles.desktopSecondaryBtn}
                     activeOpacity={0.8}
-                    onPress={() => router.push("/login")}
+                    onPress={() => router.push(`/${activeLang}/login` as never)}
                   >
-                    <Text style={styles.desktopSecondaryBtnText}>Log In</Text>
+                    <Text style={styles.desktopSecondaryBtnText}>{t("auth.logIn")}</Text>
                   </TouchableOpacity>
                 </View>
 
-                {/* Phone QR Trigger */}
-                <TouchableOpacity
-                  style={styles.desktopQrLink}
-                  onPress={() => openQrModal("https://honodem.com")}
-                  activeOpacity={0.8}
-                >
-                  <Ionicons name="phone-portrait-outline" size={14} color={Palette.textSecondary} />
-                  <Text style={styles.desktopQrLinkText}>
-                    Get the app on your phone — Scan QR Code
-                  </Text>
-                </TouchableOpacity>
+                {/* Phone QR & Scanner Trigger */}
+                <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 16 }}>
+                  <TouchableOpacity
+                    style={styles.desktopQrLink}
+                    onPress={() => openQrModal("https://honodem.com", "show")}
+                    activeOpacity={0.8}
+                  >
+                    <Ionicons name="qr-code-outline" size={15} color={SystemColors.blue} />
+                    <Text style={styles.desktopQrLinkText}>
+                      {t("onboarding.qrPrompt")}
+                    </Text>
+                  </TouchableOpacity>
+
+                  <TouchableOpacity
+                    style={styles.desktopQrLink}
+                    onPress={() => openQrModal("https://honodem.com", "scan")}
+                    activeOpacity={0.8}
+                  >
+                    <Ionicons name="scan-outline" size={15} color={Palette.accentMint} />
+                    <Text style={[styles.desktopQrLinkText, { color: Palette.accentMint }]}>
+                      {t("qr.scanBtn")}
+                    </Text>
+                  </TouchableOpacity>
+                </View>
               </Animated.View>
 
               {/* Right Column: Floating Collage */}
@@ -289,6 +305,11 @@ export default function OnboardingScreen() {
                   />
                 </View>
               </View>
+            </View>
+
+            <View style={{ marginTop: 40, maxWidth: 1200, width: "100%", alignSelf: "center" }}>
+              <EstablishedStatsSection />
+              <LanguageFooterSection targetPage="/onboarding" />
             </View>
           </ScrollView>
         ) : (
@@ -335,33 +356,45 @@ export default function OnboardingScreen() {
 
               <View style={[styles.mobileDescBox, isCompactMobile && styles.mobileDescBoxCompact]}>
                 <Text style={styles.mobileDescText}>
-                  Keep their memories, lessons, and impact{"\n"}
-                  close to your heart.
+                  {t("onboarding.mobileSub")}
                 </Text>
               </View>
 
               <TouchableOpacity
                 style={styles.mobileGetStartedWrapper}
                 activeOpacity={0.7}
-                onPress={() => router.push("/register")}
+                onPress={() => router.push(`/${activeLang}/register` as never)}
                 accessibilityRole="button"
               >
                 <View style={styles.mobileGetStartedBtn}>
-                  <Text style={styles.mobileGetStartedText}>Get Started</Text>
+                  <Text style={styles.mobileGetStartedText}>{t("nav.getStarted")}</Text>
                 </View>
               </TouchableOpacity>
 
               <View style={styles.mobileLoginRow}>
-                <Text style={styles.mobileLoginPrompt}>Already have an account? </Text>
+                <Text style={styles.mobileLoginPrompt}>{t("auth.haveAccount")} </Text>
                 <TouchableOpacity
                   activeOpacity={0.6}
-                  onPress={() => router.push("/login")}
+                  onPress={() => router.push(`/${activeLang}/login` as never)}
                   style={styles.mobileLoginTouch}
                   accessibilityRole="link"
                 >
-                  <Text style={styles.mobileLoginLink}>Log In</Text>
+                  <Text style={styles.mobileLoginLink}>{t("auth.logIn")}</Text>
                 </TouchableOpacity>
               </View>
+
+              <TouchableOpacity
+                style={[styles.desktopQrLink, { marginTop: 10 }]}
+                onPress={() => openQrModal("https://honodem.com", "scan")}
+                activeOpacity={0.8}
+              >
+                <Ionicons name="scan-outline" size={15} color={Palette.accentMint} />
+                <Text style={[styles.desktopQrLinkText, { color: Palette.accentMint }]}>
+                  {t("qr.scanBtn")}
+                </Text>
+              </TouchableOpacity>
+
+              <LanguageFooterSection compact targetPage="/onboarding" />
             </Animated.View>
           </ScrollView>
         )}

@@ -12,8 +12,16 @@ const applySavedAppearance = `
       ? (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark")
       : pref;
     document.documentElement.setAttribute("data-theme", scheme === "light" ? "light" : "dark");
-    var lang = localStorage.getItem("@honour-your-mentor/language");
-    if (lang === "hi") document.documentElement.setAttribute("lang", "hi");
+    var supportedLangs = ["en","hn","hi","es","fr","de","pt","ar","zh","ja","bn","ta","mr"];
+    var seg = (window.location && window.location.pathname ? window.location.pathname.split("/").filter(Boolean)[0] : "") || "";
+    var pathLang = supportedLangs.indexOf(seg.toLowerCase()) !== -1 ? seg.toLowerCase() : "";
+    var lang = pathLang || localStorage.getItem("@honour-your-mentor/language") || "en";
+    if (lang === "hi") lang = "hn";
+    if (supportedLangs.indexOf(lang) !== -1) {
+      document.documentElement.setAttribute("lang", lang === "hn" ? "hi" : lang);
+      document.documentElement.setAttribute("data-lang", lang);
+      document.documentElement.setAttribute("dir", lang === "ar" ? "rtl" : "ltr");
+    }
   } catch (e) {
     document.documentElement.setAttribute("data-theme", "dark");
   }

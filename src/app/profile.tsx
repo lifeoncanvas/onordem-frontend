@@ -15,6 +15,7 @@ import {
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
+import { LinearGradient } from "expo-linear-gradient";
 
 import BottomNavigation from "@/components/home/BottomNavigation";
 import { AppFonts, MaxContentWidth, Palette, SystemColors, TextStyles, Layout } from "@/constants/theme";
@@ -148,7 +149,7 @@ export default function ProfileScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea} edges={["top"]}>
-      <StatusBar barStyle="light-content" backgroundColor={SystemColors.systemBackground} />
+      <StatusBar barStyle="light-content" backgroundColor="#000000" />
       <View style={styles.header}>
         <TouchableOpacity
           onPress={() => (router.canGoBack() ? router.back() : router.replace("/home"))}
@@ -156,7 +157,7 @@ export default function ProfileScreen() {
           accessibilityRole="button"
           accessibilityLabel="Go back"
         >
-          <Ionicons name="chevron-back" size={26} color={SystemColors.blue} />
+          <Ionicons name="chevron-back" size={19} color="rgba(235, 235, 245, 0.8)" />
         </TouchableOpacity>
         <Text style={styles.headerTitle} accessibilityRole="header">{t("profile.title")}</Text>
         <TouchableOpacity
@@ -165,7 +166,7 @@ export default function ProfileScreen() {
           accessibilityRole="button"
           accessibilityLabel="Open settings"
         >
-          <Ionicons name="settings-outline" size={22} color={SystemColors.blue} />
+          <Ionicons name="settings-outline" size={18} color="#7DD3FC" />
         </TouchableOpacity>
       </View>
 
@@ -184,12 +185,22 @@ export default function ProfileScreen() {
         )}
 
         {/* ======================================================== */}
-        {/* 1. IDENTITY: photo, counts, name, bio, actions           */}
+        {/* 1. IDENTITY: cover banner, overlapping avatar, stats     */}
         {/* ======================================================== */}
+        <View style={styles.coverBannerWrap}>
+          <LinearGradient
+            colors={["#1E272E", "#2D232A", "#151518"]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={styles.coverBanner}
+          />
+        </View>
+
         <View style={styles.igHeader}>
           <TouchableOpacity
             onPress={() => router.push("/profile-edit")}
-            activeOpacity={0.8}
+            activeOpacity={0.85}
+            style={styles.avatarRingWrap}
             accessibilityRole="button"
             accessibilityLabel="Change profile photo"
           >
@@ -235,12 +246,12 @@ export default function ProfileScreen() {
 
         <View style={styles.igButtons}>
           <TouchableOpacity
-            style={styles.igButton}
+            style={styles.igPrimaryButton}
             onPress={() => router.push("/profile-edit")}
-            activeOpacity={0.8}
+            activeOpacity={0.85}
             accessibilityRole="button"
           >
-            <Text style={styles.igButtonText}>{t("profile.editProfile")}</Text>
+            <Text style={styles.igPrimaryButtonText}>{t("profile.editProfile")}</Text>
           </TouchableOpacity>
           <TouchableOpacity
             style={styles.igButton}
@@ -248,7 +259,7 @@ export default function ProfileScreen() {
             activeOpacity={0.8}
             accessibilityRole="button"
           >
-            <Ionicons name="settings-outline" size={16} color={SystemColors.label} />
+            <Ionicons name="settings" size={15} color="#FFFFFF" />
             <Text style={styles.igButtonText}>{t("profile.settings")}</Text>
           </TouchableOpacity>
           <TouchableOpacity
@@ -261,7 +272,7 @@ export default function ProfileScreen() {
             accessibilityRole="button"
             accessibilityLabel={t("profile.findPeople")}
           >
-            <Ionicons name="person-add-outline" size={18} color={SystemColors.label} />
+            <Ionicons name="add" size={20} color="#FFFFFF" />
           </TouchableOpacity>
         </View>
 
@@ -276,7 +287,7 @@ export default function ProfileScreen() {
             accessibilityRole="button"
             accessibilityLabel="New post"
           >
-            <Ionicons name="add" size={18} color={SystemColors.blue} />
+            <Ionicons name="add" size={17} color="#7DD3FC" />
             <Text style={styles.quickCreateText}>{t("common.new")}</Text>
           </TouchableOpacity>
         </View>
@@ -307,23 +318,26 @@ export default function ProfileScreen() {
         <View style={styles.menuCardsContainer}>
           <View style={styles.menuGroup}>
           <PastelMenuCard
-            badgeBg={SystemColors.yellow}
-            icon="time"
+            badgeBg="#FCE883"
+            iconColor="#111111"
+            icon="time-outline"
             title={draftsCount ? t("profile.draftsCount", { count: draftsCount }) : t("profile.drafts")}
             subtitle={t("profile.drafts.sub")}
             onPress={() => router.push("/saved-items")}
           />
           <View style={styles.menuSeparator} />
           <PastelMenuCard
-            badgeBg={Palette.accentMint}
-            icon="bookmark"
+            badgeBg="#8FF0C6"
+            iconColor="#F43F5E"
+            icon="pricetag"
             title={t("profile.savedItems")}
             subtitle={t("profile.savedItems.sub")}
             onPress={() => router.push("/saved-items")}
           />
           <View style={styles.menuSeparator} />
           <PastelMenuCard
-            badgeBg={Palette.accentSky}
+            badgeBg="#8CC8FF"
+            iconColor="#111111"
             icon="settings-outline"
             title={t("profile.settings")}
             subtitle={t("profile.settings.sub")}
@@ -485,12 +499,14 @@ function ProfileStat({
 
 function PastelMenuCard({
   badgeBg,
+  iconColor = "#000000",
   icon,
   title,
   subtitle,
   onPress,
 }: {
   badgeBg: string;
+  iconColor?: string;
   icon: keyof typeof Ionicons.glyphMap;
   title: string;
   subtitle: string;
@@ -504,13 +520,13 @@ function PastelMenuCard({
       accessibilityRole="button"
     >
       <View style={[styles.pastelBadge, { backgroundColor: badgeBg }]}>
-        <Ionicons name={icon} size={17} color="#000000" />
+        <Ionicons name={icon} size={18} color={iconColor} />
       </View>
       <View style={styles.pastelCardCopy}>
         <Text style={styles.pastelCardTitle}>{title}</Text>
         <Text style={styles.pastelCardSubtitle}>{subtitle}</Text>
       </View>
-      <Ionicons name="chevron-forward" size={17} color={SystemColors.tertiaryLabel} />
+      <Ionicons name="chevron-forward" size={16} color="rgba(235, 235, 245, 0.45)" />
     </TouchableOpacity>
   );
 }
@@ -526,37 +542,66 @@ function getInitials(name: string): string {
 }
 
 const styles = StyleSheet.create({
-  igHeader: { flexDirection: "row", alignItems: "center", gap: 20, marginTop: 8 },
-  igAvatar: { width: 88, height: 88, borderRadius: 44, backgroundColor: SystemColors.tertiarySystemBackground },
+  coverBannerWrap: {
+    marginHorizontal: -Layout.margin,
+    marginBottom: 4,
+  },
+  coverBanner: {
+    width: "100%",
+    height: 108,
+  },
+  igHeader: { flexDirection: "row", alignItems: "flex-end", gap: 16, marginTop: -46 },
+  avatarRingWrap: {
+    borderRadius: 48,
+    borderWidth: 2,
+    borderColor: "#7DD3FC",
+    padding: 2,
+    backgroundColor: "#000000",
+  },
+  igAvatar: { width: 88, height: 88, borderRadius: 44, backgroundColor: "#202022" },
   igAvatarFallback: { alignItems: "center", justifyContent: "center" },
-  igAvatarInitials: { fontSize: 32, fontWeight: "700", color: SystemColors.secondaryLabel, fontFamily: AppFonts.displaySans },
-  igStats: { flex: 1, flexDirection: "row", justifyContent: "space-around" },
-  igStat: { alignItems: "center", minWidth: 64, minHeight: Layout.minTouch, justifyContent: "center" },
-  igStatValue: { ...TextStyles.title3, fontFamily: AppFonts.displaySans, color: SystemColors.label, fontVariant: ["tabular-nums"] },
-  igStatLabel: { ...TextStyles.footnote, fontFamily: AppFonts.body, color: Palette.textMuted, marginTop: 2 },
-  igName: { ...TextStyles.title2, fontFamily: AppFonts.displaySans, color: SystemColors.label, marginTop: 14 },
-  igUsername: { ...TextStyles.subheadline, fontFamily: AppFonts.body, color: Palette.textMuted, marginTop: 2 },
-  igBio: { ...TextStyles.body, fontFamily: AppFonts.body, color: SystemColors.label, marginTop: 8 },
-  igButtons: { flexDirection: "row", gap: 8, marginTop: 16, marginBottom: 28 },
+  igAvatarInitials: { fontSize: 32, fontWeight: "900", color: "#B0B0B8", fontFamily: AppFonts.displaySans },
+  igStats: { flex: 1, flexDirection: "row", justifyContent: "space-around", paddingBottom: 4 },
+  igStat: { alignItems: "center", minWidth: 60, minHeight: Layout.minTouch, justifyContent: "center" },
+  igStatValue: { fontSize: 18, fontWeight: "800", color: "#FFFFFF", fontFamily: AppFonts.displaySans, fontVariant: ["tabular-nums"] },
+  igStatLabel: { fontSize: 12, fontFamily: AppFonts.body, color: "rgba(235, 235, 245, 0.58)", marginTop: 2 },
+  igName: { fontSize: 22, fontWeight: "900", fontFamily: AppFonts.displaySans, color: "#FFFFFF", marginTop: 12 },
+  igUsername: { fontSize: 13.5, fontFamily: AppFonts.body, color: "rgba(235, 235, 245, 0.55)", marginTop: 2 },
+  igBio: { fontSize: 14, lineHeight: 20, fontFamily: AppFonts.body, color: "#FFFFFF", marginTop: 10 },
+  igButtons: { flexDirection: "row", gap: 10, marginTop: 18, marginBottom: 26 },
+  igPrimaryButton: {
+    flex: 1,
+    minHeight: 44,
+    paddingHorizontal: 12,
+    borderRadius: 14,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "#FFFFFF",
+  },
+  igPrimaryButtonText: { fontSize: 13.5, fontFamily: AppFonts.body, fontWeight: "800", color: "#111111" },
   igButton: {
     flex: 1,
     flexDirection: "row",
-    gap: 6,
-    minHeight: 40,
-    paddingHorizontal: 8,
-    borderRadius: Layout.radiusSmall,
+    gap: 7,
+    minHeight: 44,
+    paddingHorizontal: 10,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: "rgba(255, 255, 255, 0.08)",
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: SystemColors.tertiarySystemBackground,
+    backgroundColor: "#1A1A1D",
   },
-  igButtonText: { ...TextStyles.subheadline, fontFamily: AppFonts.body, fontWeight: "600", color: SystemColors.label, flexShrink: 1 },
+  igButtonText: { fontSize: 13.5, fontFamily: AppFonts.body, fontWeight: "700", color: "#FFFFFF", flexShrink: 1 },
   igIconButton: {
-    width: 44,
-    minHeight: 40,
-    borderRadius: Layout.radiusSmall,
+    width: 48,
+    minHeight: 44,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: "rgba(255, 255, 255, 0.08)",
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: SystemColors.tertiarySystemBackground,
+    backgroundColor: "#1A1A1D",
   },
   postsHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 12 },
   postsCollage: { marginHorizontal: -Layout.margin, marginBottom: 32 },
@@ -585,24 +630,30 @@ const styles = StyleSheet.create({
 
   safeArea: {
     flex: 1,
-    backgroundColor: SystemColors.systemBackground,
+    backgroundColor: "#000000",
   },
   header: {
-    height: 44,
-    paddingHorizontal: 8,
+    height: 52,
+    paddingHorizontal: 14,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
+    backgroundColor: "#000000",
   },
   headerIcon: {
-    width: Layout.minTouch,
-    height: Layout.minTouch,
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: "#141416",
+    borderWidth: 1,
+    borderColor: "rgba(255, 255, 255, 0.08)",
     justifyContent: "center",
     alignItems: "center",
   },
   headerTitle: {
-    ...TextStyles.headline,
-    color: SystemColors.label,
+    fontSize: 17,
+    fontWeight: "800",
+    color: "#FFFFFF",
     fontFamily: AppFonts.displaySans,
   },
   content: {
@@ -777,8 +828,9 @@ const styles = StyleSheet.create({
     paddingLeft: 8,
   },
   quickCreateText: {
-    ...TextStyles.body,
-    color: SystemColors.blue,
+    fontSize: 14,
+    fontWeight: "600",
+    color: "#7DD3FC",
     fontFamily: AppFonts.body,
   },
   activityGrid: {
@@ -824,30 +876,32 @@ const styles = StyleSheet.create({
     fontFamily: AppFonts.body,
   },
   menuCardsContainer: {
-    gap: 24,
+    gap: 18,
   },
   menuGroup: {
-    backgroundColor: SystemColors.secondarySystemBackground,
-    borderRadius: Layout.radiusMedium,
+    backgroundColor: "#121214",
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: "rgba(255, 255, 255, 0.07)",
     overflow: "hidden",
   },
   menuSeparator: {
     height: StyleSheet.hairlineWidth,
-    backgroundColor: SystemColors.separator,
-    marginLeft: 16 + 30 + 12,
+    backgroundColor: "rgba(255, 255, 255, 0.08)",
+    marginLeft: 16 + 40 + 14,
   },
   pastelMenuCard: {
     paddingHorizontal: 16,
-    paddingVertical: 10,
-    minHeight: 60,
+    paddingVertical: 14,
+    minHeight: 68,
     flexDirection: "row",
     alignItems: "center",
-    gap: 12,
+    gap: 14,
   },
   pastelBadge: {
-    width: 30,
-    height: 30,
-    borderRadius: 8,
+    width: 40,
+    height: 40,
+    borderRadius: 12,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -855,14 +909,15 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   pastelCardTitle: {
-    ...TextStyles.body,
-    color: SystemColors.label,
+    fontSize: 15.5,
+    fontWeight: "700",
+    color: "#FFFFFF",
     fontFamily: AppFonts.body,
   },
   pastelCardSubtitle: {
-    ...TextStyles.footnote,
-    color: Palette.textSecondary,
-    marginTop: 1,
+    fontSize: 12.5,
+    color: "rgba(235, 235, 245, 0.55)",
+    marginTop: 2,
     fontFamily: AppFonts.body,
   },
   signOutBtn: {
@@ -870,9 +925,11 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: 8,
-    minHeight: Layout.controlHeight,
-    borderRadius: Layout.radiusMedium,
-    backgroundColor: SystemColors.secondarySystemBackground,
+    minHeight: 50,
+    borderRadius: 16,
+    backgroundColor: "#121214",
+    borderWidth: 1,
+    borderColor: "rgba(255, 255, 255, 0.07)",
   },
   signOutText: {
     ...TextStyles.body,

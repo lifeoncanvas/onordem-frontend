@@ -16,6 +16,9 @@ import PwaInstallBanner from "@/components/web/PwaInstallBanner";
 import { useResponsive } from "@/hooks/useResponsive";
 import { themeService } from "@/services/themeService";
 import { languageService } from "@/i18n";
+import { kindnessService } from "@/services/kindnessService";
+import { donationService } from "@/services/donationService";
+import { stripLanguagePrefix } from "@/utils/i18nRouting";
 import { SystemColors } from "@/constants/theme";
 
 /** Routes that hide the web header and install banner. */
@@ -26,10 +29,11 @@ function LayoutContent() {
   const { openQrModal } = useQrModal();
 
   const pathname = usePathname();
+  const cleanPathname = stripLanguagePrefix(pathname);
 
   const isWide = isMounted && isWeb && (isDesktop || isTablet);
   // Focused flows: no site navigation or install banner, so people finish before wandering off.
-  const showWebChrome = isWeb && !FOCUSED_ROUTES.has(pathname);
+  const showWebChrome = isWeb && !FOCUSED_ROUTES.has(cleanPathname);
 
   return (
     <View style={styles.rootWrapper}>
@@ -52,6 +56,8 @@ function LayoutContent() {
           <Stack.Screen name="memories" />
           <Stack.Screen name="create-mentor" />
           <Stack.Screen name="discover" />
+          <Stack.Screen name="kindness" />
+          <Stack.Screen name="donate" />
           <Stack.Screen name="create" />
           <Stack.Screen name="creation-studio" />
           <Stack.Screen name="memo" />
@@ -67,6 +73,8 @@ function LayoutContent() {
           <Stack.Screen name="stories/[id]" />
           <Stack.Screen name="people/[id]" />
           <Stack.Screen name="upload-memory" options={{ presentation: "modal" }} />
+          <Stack.Screen name="[lang]/index" />
+          <Stack.Screen name="[lang]/[...slug]" />
         </Stack>
       </View>
     </View>
@@ -88,6 +96,8 @@ export default function RootLayout() {
       storyBookmarkService.initialize(),
       tributeDraftService.initialize(),
       userProfileService.initialize(),
+      kindnessService.initialize(),
+      donationService.initialize(),
     ]).catch((error: unknown) => {
       console.error("Unable to initialize local app data:", error);
     });

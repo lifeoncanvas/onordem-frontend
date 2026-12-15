@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import {
   View,
   Text,
@@ -16,6 +16,12 @@ import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import jsQR from "jsqr";
 import QRCodeSvg from "./QRCodeSvg";
+import { languageService, useLanguage, useT } from "@/i18n";
+import {
+  extractLanguageFromPath,
+  GLOBAL_HONODEM_ORIGIN,
+  stripLanguagePrefix,
+} from "@/utils/i18nRouting";
 
 interface QrCodeModalProps {
   visible: boolean;
@@ -27,21 +33,27 @@ interface QrCodeModalProps {
 export default function QrCodeModal({
   visible,
   onClose,
-  appUrl = "https://honodem.com",
+  appUrl = GLOBAL_HONODEM_ORIGIN,
   initialTab = "show",
 }: QrCodeModalProps) {
+  const t = useT();
+  const activeLanguage = useLanguage();
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const isCompactPhone = width < 768 && height < 760;
   const qrSize = isCompactPhone
     ? Math.max(132, Math.min(180, width - 110, height * 0.24))
-    : Math.max(150, Math.min(220, width - 80, height * 0.3));
-  const [activeTab, setActiveTab] = useState<"show" | "scan">(initialTab);
+    : Math.max(150, Math.min(205, width - 80, height * 0.27));
+  const [tabOverride, setTabOverride] = useState<"show" | "scan" | null>(null);
+  const activeTab = tabOverride ?? initialTab;
+  const [linkTarget, setLinkTarget] = useState<"register" | "home" | "onboarding">("register");
   const [copied, setCopied] = useState(false);
   const [cameraActive, setCameraActive] = useState(false);
   const [cameraError, setCameraError] = useState<string | null>(null);
   const [scanResult, setScanResult] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+
+  const computedQrUrl = `${(appUrl || GLOBAL_HONODEM_ORIGIN).replace(/\/+$/, "")}/${activeLanguage}/${linkTarget}`;
 
   const videoRef = useRef<any>(null);
   const streamRef = useRef<any>(null);
@@ -53,67 +65,9 @@ export default function QrCodeModal({
   const isScanningRef = useRef(false);
 
   // Laser scan line animation
-  const laserAnim = useRef(new Animated.Value(0)).current;
+  const laserAnim = useMemo(() => new Animated.Value(0), []);
 
-  useEffect(() => {
-    if (visible) {
-      setActiveTab(initialTab);
-      setScanResult(null);
-      setCameraError(null);
-      if (initialTab === "scan") {
-        startCamera();
-      }
-    } else {
-      stopCameraTracks();
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [visible, initialTab]);
-
-  useEffect(() => {
-    return () => {
-      stopCameraTracks();
-    };
-  }, []);
-
-  useEffect(() => {
-    if (Platform.OS !== "web" || !cameraActive || activeTab !== "scan") return;
-    const video = videoRef.current;
-    const stream = streamRef.current;
-    if (video && stream) {
-      if (video.srcObject !== stream) {
-        video.srcObject = stream;
-      }
-      video.setAttribute("playsinline", "true");
-      video.muted = true;
-      video.play().catch(() => {});
-    }
-  }, [cameraActive, activeTab]);
-
-  // Laser sweep animation loop
-  useEffect(() => {
-    if (cameraActive) {
-      const sweep = Animated.loop(
-        Animated.sequence([
-          Animated.timing(laserAnim, {
-            toValue: 1,
-            duration: 1800,
-            easing: Easing.inOut(Easing.quad),
-            useNativeDriver: Platform.OS !== "web",
-          }),
-          Animated.timing(laserAnim, {
-            toValue: 0,
-            duration: 1800,
-            easing: Easing.inOut(Easing.quad),
-            useNativeDriver: Platform.OS !== "web",
-          }),
-        ])
-      );
-      sweep.start();
-      return () => sweep.stop();
-    }
-  }, [cameraActive, laserAnim]);
-
-  const stopCameraTracks = () => {
+  const stopCameraTracks = useCallback(() => {
     isScanningRef.current = false;
     if (scanIntervalRef.current) {
       clearInterval(scanIntervalRef.current);
@@ -124,34 +78,60 @@ export default function QrCodeModal({
       streamRef.current = null;
     }
     setCameraActive(false);
-  };
+  }, []);
 
-  const handleScanDetected = (decodedText: string) => {
+  const handleScanDetected = useCallback((decodedText: string) => {
     setScanResult(decodedText);
     stopCameraTracks();
 
-    // Auto navigate if it's an app URL or path
+    // Auto navigate to any Honodem / local / language-prefixed URL or path
     setTimeout(() => {
       onClose();
-      if (decodedText.includes("/memory-wall")) {
-        router.push("/memory-wall");
-      } else if (decodedText.includes("/discover")) {
-        router.push("/discover");
-      } else if (decodedText.includes("/create")) {
-        router.push("/create");
-      } else if (decodedText.includes("/home")) {
-        router.push("/home");
-      } else if (decodedText.startsWith("http")) {
+      let pathname = decodedText.trim();
+      let isExternal = false;
+      if (pathname.startsWith("http://") || pathname.startsWith("https://")) {
+        try {
+          const parsed = new URL(pathname);
+          const host = parsed.hostname.toLowerCase();
+          const isHonodemOrLocal =
+            host.includes("honodem") ||
+            host.includes("onodem") ||
+            host === "localhost" ||
+            host === "127.0.0.1" ||
+            /^192\.168\.|^10\.|^172\./.test(host);
+          if (isHonodemOrLocal) {
+            pathname = parsed.pathname || "/home";
+          } else {
+            isExternal = true;
+          }
+        } catch {
+          // treat as path
+        }
+      }
+
+      if (isExternal) {
         if (Platform.OS === "web" && typeof window !== "undefined") {
           window.location.href = decodedText;
         }
-      } else {
-        router.push("/home");
+        return;
       }
-    }, 900);
-  };
 
-  const startScanningLoop = () => {
+      const detectedLang = extractLanguageFromPath(pathname);
+      if (detectedLang) {
+        void languageService.set(detectedLang);
+      }
+
+      const clean = stripLanguagePrefix(pathname);
+      if (clean === "/" || clean === "") {
+        router.push((detectedLang ? `/${detectedLang}/home` : "/home") as never);
+      } else {
+        const target = detectedLang ? `/${detectedLang}${clean}` : clean;
+        router.push(target as never);
+      }
+    }, 750);
+  }, [onClose, stopCameraTracks]);
+
+  const startScanningLoop = useCallback(() => {
     if (Platform.OS !== "web" || typeof window === "undefined") return;
 
     if (scanIntervalRef.current) {
@@ -249,9 +229,9 @@ export default function QrCodeModal({
         isScanningRef.current = false;
       }
     }, 220);
-  };
+  }, [handleScanDetected]);
 
-  const startCamera = async () => {
+  const startCamera = useCallback(async () => {
     if (Platform.OS !== "web") {
       setCameraError("Camera scanning in this popup is supported on web browsers. You can upload a QR image below.");
       setCameraActive(false);
@@ -297,20 +277,79 @@ export default function QrCodeModal({
       }
       setCameraActive(false);
     }
-  };
+  }, [startScanningLoop]);
+
+  useEffect(() => {
+    if (visible && initialTab === "scan") {
+      const timer = setTimeout(() => {
+        void startCamera();
+      }, 0);
+      return () => clearTimeout(timer);
+    }
+    return () => {
+      stopCameraTracks();
+    };
+  }, [visible, initialTab, startCamera, stopCameraTracks]);
+
+  useEffect(() => {
+    return () => {
+      stopCameraTracks();
+    };
+  }, [stopCameraTracks]);
+
+  useEffect(() => {
+    if (Platform.OS !== "web" || !cameraActive || activeTab !== "scan") return;
+    const video = videoRef.current;
+    const stream = streamRef.current;
+    if (video && stream) {
+      if (video.srcObject !== stream) {
+        video.srcObject = stream;
+      }
+      video.setAttribute("playsinline", "true");
+      video.muted = true;
+      video.play().catch(() => {});
+    }
+  }, [cameraActive, activeTab]);
+
+  // Laser sweep animation loop
+  useEffect(() => {
+    if (cameraActive) {
+      const sweep = Animated.loop(
+        Animated.sequence([
+          Animated.timing(laserAnim, {
+            toValue: 1,
+            duration: 1800,
+            easing: Easing.inOut(Easing.quad),
+            useNativeDriver: Platform.OS !== "web",
+          }),
+          Animated.timing(laserAnim, {
+            toValue: 0,
+            duration: 1800,
+            easing: Easing.inOut(Easing.quad),
+            useNativeDriver: Platform.OS !== "web",
+          }),
+        ])
+      );
+      sweep.start();
+      return () => sweep.stop();
+    }
+  }, [cameraActive, laserAnim]);
 
   const handleTabChange = (tab: "show" | "scan") => {
     if (tab === "scan") {
-      setActiveTab("scan");
-      startCamera();
+      setTabOverride("scan");
+      void startCamera();
     } else {
       stopCameraTracks();
-      setActiveTab("show");
+      setTabOverride("show");
     }
   };
 
   const handleClose = () => {
     stopCameraTracks();
+    setTabOverride(null);
+    setScanResult(null);
+    setCameraError(null);
     onClose();
   };
 
@@ -320,7 +359,7 @@ export default function QrCodeModal({
         setActionError("Copy isn't available in this browser.");
         return;
       }
-      await navigator.clipboard.writeText(appUrl);
+      await navigator.clipboard.writeText(computedQrUrl);
       setActionError(null);
       setCopied(true);
       setTimeout(() => setCopied(false), 2500);
@@ -338,8 +377,8 @@ export default function QrCodeModal({
     try {
       await navigator.share({
         title: "Honour Your Mentor",
-        text: "Take your memories with you.",
-        url: appUrl,
+        text: "Open Honodem on your phone — create an account or explore tributes.",
+        url: computedQrUrl,
       });
       setActionError(null);
     } catch (error) {
@@ -438,36 +477,70 @@ export default function QrCodeModal({
             {activeTab === "show" ? (
               <View style={styles.installContent}>
                 <View style={[styles.benefitPills, isCompactPhone && styles.benefitPillsCompact]}>
-                  <Text style={[styles.benefitPill, styles.benefitPillPeach]}>Birthday reminders</Text>
-                  <Text style={[styles.benefitPill, styles.benefitPillPink]}>Tributes anywhere</Text>
-                  <Text style={[styles.benefitPill, styles.benefitPillMint]}>Installs in seconds</Text>
+                  <Text style={[styles.benefitPill, styles.benefitPillPeach]}>Honodem Install QR</Text>
+                  <Text style={[styles.benefitPill, styles.benefitPillPink]}>Open Account</Text>
+                  <Text style={[styles.benefitPill, styles.benefitPillMint]}>Quick Mobile Access</Text>
                 </View>
 
                 <Text style={[styles.installTitle, isCompactPhone && styles.installTitleCompact]}>
-                  Take your memories{"\n"}with you
+                  Open Honodem on{"\n"}Your Phone
                 </Text>
+                <Text style={styles.installSubtitle}>
+                  Scan with your phone’s camera to sign in, create an account, or install the app.
+                </Text>
+
+                {/* Destination Selector */}
+                <View style={styles.targetRow}>
+                  {(
+                    [
+                      { id: "register", label: t("qr.openAccount") },
+                      { id: "home", label: t("qr.openHome") },
+                      { id: "onboarding", label: "Install App" },
+                    ] as const
+                  ).map((opt) => {
+                    const active = linkTarget === opt.id;
+                    return (
+                      <TouchableOpacity
+                        key={opt.id}
+                        onPress={() => setLinkTarget(opt.id)}
+                        style={[styles.targetChip, active && styles.targetChipActive]}
+                        activeOpacity={0.8}
+                        accessibilityRole="tab"
+                        accessibilityState={{ selected: active }}
+                      >
+                        <Text style={[styles.targetChipText, active && styles.targetChipTextActive]}>
+                          {opt.label}
+                        </Text>
+                      </TouchableOpacity>
+                    );
+                  })}
+                </View>
 
                 <View style={[styles.qrWrapper, isCompactPhone && styles.qrWrapperCompact]}>
                   <QRCodeSvg
-                    value={appUrl}
+                    value={computedQrUrl}
                     size={qrSize}
                     color="#000000"
                     backgroundColor="#FFFFFF"
                   />
                 </View>
 
+                <Text style={styles.qrUrlPreview} numberOfLines={1}>
+                  {computedQrUrl}
+                </Text>
+
                 <View style={[styles.installSteps, isCompactPhone && styles.installStepsCompact]}>
                   <View style={styles.installStep}>
                     <Text style={[styles.stepNumber, styles.stepNumberMint]}>1</Text>
-                    <Text style={styles.stepLabel}>Open your camera</Text>
+                    <Text style={styles.stepLabel}>Scan QR on phone</Text>
                   </View>
                   <View style={styles.installStep}>
                     <Text style={[styles.stepNumber, styles.stepNumberPink]}>2</Text>
-                    <Text style={styles.stepLabel}>Point at the code</Text>
+                    <Text style={styles.stepLabel}>Open account</Text>
                   </View>
                   <View style={styles.installStep}>
                     <Text style={[styles.stepNumber, styles.stepNumberPeach]}>3</Text>
-                    <Text style={styles.stepLabel}>Tap Install</Text>
+                    <Text style={styles.stepLabel}>Add to Home Screen</Text>
                   </View>
                 </View>
 
@@ -478,7 +551,7 @@ export default function QrCodeModal({
                     activeOpacity={0.85}
                     accessibilityRole="button"
                   >
-                    <Ionicons name="paper-plane-outline" size={17} color="#111111" />
+                    <Ionicons name="paper-plane-outline" size={16} color="#111111" />
                     <Text style={styles.sendLinkBtnText}>Send link to my phone</Text>
                   </TouchableOpacity>
                   <TouchableOpacity
@@ -504,8 +577,10 @@ export default function QrCodeModal({
                   activeOpacity={0.8}
                   accessibilityRole="button"
                 >
-                  <Ionicons name="scan-outline" size={15} color="#BDBDBD" />
-                  <Text style={styles.scannerLinkText}>Use camera scanner on this device</Text>
+                  <Ionicons name="scan-outline" size={15} color="#8FF0C6" />
+                  <Text style={styles.scannerLinkText}>
+                    Scan a QR code using this device
+                  </Text>
                 </TouchableOpacity>
               </View>
             ) : (
@@ -646,23 +721,34 @@ export default function QrCodeModal({
                       style={styles.demoBtn}
                       onPress={() => {
                         onClose();
-                        router.push("/memory-wall");
+                        router.push(`/${activeLanguage}/register` as never);
                       }}
                       activeOpacity={0.8}
                     >
-                      <Ionicons name="images-outline" size={14} color="#FFFFFF" />
-                      <Text style={styles.demoBtnText}>Memory Wall</Text>
+                      <Ionicons name="person-add-outline" size={14} color="#8FF0C6" />
+                      <Text style={styles.demoBtnText}>{t("qr.openAccount")}</Text>
                     </TouchableOpacity>
                     <TouchableOpacity
                       style={styles.demoBtn}
                       onPress={() => {
                         onClose();
-                        router.push("/discover");
+                        router.push(`/${activeLanguage}/kindness` as never);
                       }}
                       activeOpacity={0.8}
                     >
-                      <Ionicons name="compass-outline" size={14} color="#FFFFFF" />
-                      <Text style={styles.demoBtnText}>Discover</Text>
+                      <Ionicons name="videocam-outline" size={14} color="#FFD60A" />
+                      <Text style={styles.demoBtnText}>{t("nav.kindness")}</Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                      style={styles.demoBtn}
+                      onPress={() => {
+                        onClose();
+                        router.push(`/${activeLanguage}/donate` as never);
+                      }}
+                      activeOpacity={0.8}
+                    >
+                      <Ionicons name="medkit-outline" size={14} color="#FFB899" />
+                      <Text style={styles.demoBtnText}>{t("nav.donate")}</Text>
                     </TouchableOpacity>
                   </View>
                 </View>
@@ -733,10 +819,10 @@ const styles = StyleSheet.create({
   },
   benefitPill: {
     overflow: "hidden",
-    paddingHorizontal: 11,
-    paddingVertical: 7,
-    borderRadius: 16,
-    fontSize: 10.5,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 999,
+    fontSize: 11,
     fontWeight: "700",
     color: "#111111",
   },
@@ -751,18 +837,26 @@ const styles = StyleSheet.create({
   },
   installTitle: {
     maxWidth: "100%",
-    marginBottom: 16,
-    fontSize: 24,
-    lineHeight: 29,
+    marginBottom: 6,
+    fontSize: 23,
+    lineHeight: 28,
     fontWeight: "900",
     color: "#FFFFFF",
     textAlign: "center",
     letterSpacing: -0.3,
   },
   installTitleCompact: {
-    fontSize: 21,
-    lineHeight: 25,
-    marginBottom: 10,
+    fontSize: 20,
+    lineHeight: 24,
+    marginBottom: 4,
+  },
+  installSubtitle: {
+    fontSize: 12.5,
+    lineHeight: 18,
+    color: "#A1A1AA",
+    textAlign: "center",
+    maxWidth: 330,
+    marginBottom: 14,
   },
   tabContent: {
     alignItems: "center",
@@ -812,14 +906,14 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   stepNumber: {
-    width: 26,
-    height: 26,
-    borderRadius: 13,
+    width: 24,
+    height: 24,
+    borderRadius: 12,
     textAlign: "center",
     textAlignVertical: "center",
     overflow: "hidden",
-    fontSize: 12,
-    lineHeight: 26,
+    fontSize: 11.5,
+    lineHeight: 24,
     fontWeight: "800",
     color: "#111111",
   },
@@ -833,8 +927,8 @@ const styles = StyleSheet.create({
     backgroundColor: "#FFB899",
   },
   stepLabel: {
-    color: "#A1A1A1",
-    fontSize: 11,
+    color: "#D4D4D8",
+    fontSize: 11.5,
     fontWeight: "500",
   },
   linkActions: {
@@ -887,11 +981,13 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: 6,
+    marginTop: 8,
     paddingVertical: 8,
   },
   scannerLinkText: {
-    color: "#A1A1A1",
-    fontSize: 10.5,
+    color: "#8FF0C6",
+    fontSize: 11.5,
+    fontWeight: "600",
     textDecorationLine: "underline",
   },
   backToQr: {
@@ -1087,5 +1183,44 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: "600",
     color: "#FFFFFF",
+  },
+  targetRow: {
+    flexDirection: "row",
+    gap: 6,
+    marginBottom: 14,
+    flexWrap: "wrap",
+    justifyContent: "center",
+  },
+  targetChip: {
+    paddingHorizontal: 13,
+    paddingVertical: 6,
+    borderRadius: 999,
+    backgroundColor: "#252528",
+    borderWidth: 1,
+    borderColor: "#323236",
+  },
+  targetChipActive: {
+    backgroundColor: "#FFB899",
+    borderColor: "#FFB899",
+  },
+  targetChipText: {
+    fontSize: 11.5,
+    fontWeight: "700",
+    color: "#D4D4D8",
+  },
+  targetChipTextActive: {
+    color: "#111111",
+    fontWeight: "800",
+  },
+  qrUrlPreview: {
+    fontSize: 11.5,
+    color: "#8FF0C6",
+    backgroundColor: "#222226",
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 8,
+    marginBottom: 14,
+    maxWidth: "100%",
+    overflow: "hidden",
   },
 });

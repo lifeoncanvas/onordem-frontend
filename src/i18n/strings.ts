@@ -1,6 +1,7 @@
 /**
- * UI strings. English is the source of truth; every key must exist in Hindi too
- * (enforced by the Record type below). Use {name}-style placeholders for values.
+ * UI strings. English (`en`) is the source of truth; every key must exist in
+ * every supported language (enforced by TypeScript's Record<StringKey, string>).
+ * Use {name}-style placeholders for dynamic values.
  */
 export const en = {
   // Navigation
@@ -10,6 +11,8 @@ export const en = {
   "nav.saved": "Saved",
   "nav.profile": "Profile",
   "nav.memoryWall": "Memory Wall",
+  "nav.kindness": "Kindness",
+  "nav.donate": "Care Fund",
   "nav.openOnPhone": "Open on Phone",
   "nav.signOut": "Sign Out",
   "nav.logIn": "Log In",
@@ -34,6 +37,23 @@ export const en = {
   "follow.following": "Following",
   "follow.followBack": "Follow Back",
 
+  // Auth & Onboarding
+  "auth.welcomeBack": "Welcome Back",
+  "auth.signInSub": "Sign in to honour those who shaped you",
+  "auth.forgotPassword": "Forgot Password?",
+  "auth.logIn": "Log In",
+  "auth.or": "or",
+  "auth.continueGoogle": "Continue with Google",
+  "auth.noAccount": "Don't have an account?",
+  "auth.signUp": "Sign Up",
+  "auth.createAccount": "Create Account",
+  "auth.haveAccount": "Already have an account?",
+  "onboarding.badge": "Honour Your Mentors",
+  "onboarding.heroSub":
+    "A quiet, beautiful sanctuary to preserve cherished memories, acts of kindness, care funds, and celebrate the mentors who guided your journey.",
+  "onboarding.mobileSub": "Keep their memories, lessons, and kindness close to your heart.",
+  "onboarding.qrPrompt": "Get the app on your phone — Scan QR or Open Account",
+
   // Home
   "home.greeting.morning": "Good morning,",
   "home.greeting.afternoon": "Good afternoon,",
@@ -45,6 +65,8 @@ export const en = {
   "home.action.appreciation": "Appreciation",
   "home.action.voiceNote": "Voice Note",
   "home.action.timeline": "Timeline",
+  "home.action.kindness": "Kindness",
+  "home.action.careFund": "Care Fund",
   "home.feed.title": "From People You Follow",
   "home.feed.subtitle": "The latest from you and the people you follow",
   "home.feed.empty.title": "Your feed is quiet",
@@ -53,6 +75,51 @@ export const en = {
   "home.feed.you": "You",
   "home.people.title": "People You May Know",
   "home.people.subtitle": "Follow others honouring the people who shaped them",
+  "home.phoneCard.title": "Open an account on your phone",
+  "home.phoneCard.subtitle": "Scan a QR code to open your account or install Honodem on your phone.",
+  "home.phoneCard.cta": "Install QR",
+  "home.phoneCard.scanCta": "Scanner",
+
+  // Kindness Video Sections
+  "kindness.inspire.title": "Inspire Someone Today — Acts of Kindness",
+  "kindness.inspire.subtitle": "Real video moments uplifting teachers, mentors, and strangers",
+  "kindness.outOf.title": "Out of Kindness",
+  "kindness.outOf.subtitle": "Heartfelt acts done purely out of gratitude and compassion",
+  "kindness.shareVideo": "Share Kindness Video",
+  "kindness.watchNow": "Watch",
+  "kindness.hubTitle": "Acts of Kindness Videos",
+  "kindness.hubSubtitle": "Two curated video spaces celebrating everyday generosity",
+
+  // Teacher & Mentor Care Donations
+  "donate.sectionTitle": "Mentor & Teacher Care Fund",
+  "donate.sectionSubtitle": "Support teachers or mentors who are unwell with medication and recovery care",
+  "donate.cta": "Donate for Care",
+  "donate.startFund": "Start Care Fund",
+  "donate.raised": "raised of",
+  "donate.supporters": "supporters",
+  "donate.medicationBadge": "Medication & Recovery",
+
+  // Established & Impact Numbers
+  "stats.badge": "Established 2024",
+  "stats.title": "Growing Gratitude Over Time",
+  "stats.subtitle": "Every tribute, video, and care gift adds to a living legacy across borders",
+  "stats.mentors": "Mentors Honoured",
+  "stats.kindness": "Acts of Kindness",
+  "stats.careAid": "Medication & Care Aid",
+  "stats.countries": "Countries Connected",
+
+  // Language Picker
+  "lang.sectionTitle": "Language",
+  "lang.sectionSubtitle": "Choose your preferred language",
+  "lang.activeBadge": "Active",
+
+  // QR & Scanner
+  "qr.localLink": "Local Link",
+  "qr.countryLink": "Country & Language",
+  "qr.openAccount": "Open Account",
+  "qr.openHome": "Open Home",
+  "qr.scanBtn": "Open Scanner",
+  "qr.installBtn": "Install App QR",
 
   // Profile
   "profile.title": "Profile",
@@ -99,7 +166,7 @@ export const en = {
   "settings.appearance.footer": "Automatic matches your device's appearance.",
   "settings.appearance.nativeNote": "Light appearance is available on the web today and is coming to the phone app.",
   "settings.language": "Language",
-  "settings.language.footer": "Some screens are still being translated and may appear in English.",
+  "settings.language.footer": "Your selected language is applied across the entire app.",
   "settings.account": "Account & Preferences",
   "settings.accountInfo": "Account Information",
   "settings.accountInfo.sub": "Name, username, photo and bio",
@@ -151,13 +218,15 @@ export const en = {
 
 export type StringKey = keyof typeof en;
 
-export const hi: Record<StringKey, string> = {
+export const hn: Record<StringKey, string> = {
   "nav.home": "होम",
   "nav.discover": "खोजें",
   "nav.create": "बनाएँ",
   "nav.saved": "सहेजे गए",
   "nav.profile": "प्रोफ़ाइल",
   "nav.memoryWall": "यादों की दीवार",
+  "nav.kindness": "नेकी",
+  "nav.donate": "देखभाल कोष",
   "nav.openOnPhone": "फ़ोन पर खोलें",
   "nav.signOut": "साइन आउट",
   "nav.logIn": "लॉग इन",
@@ -180,6 +249,22 @@ export const hi: Record<StringKey, string> = {
   "follow.following": "फ़ॉलो कर रहे हैं",
   "follow.followBack": "वापस फ़ॉलो करें",
 
+  "auth.welcomeBack": "वापसी पर स्वागत है",
+  "auth.signInSub": "जिन्होंने आपको गढ़ा, उनका सम्मान करने के लिए साइन इन करें",
+  "auth.forgotPassword": "पासवर्ड भूल गए?",
+  "auth.logIn": "लॉग इन",
+  "auth.or": "या",
+  "auth.continueGoogle": "Google से जारी रखें",
+  "auth.noAccount": "खाता नहीं है?",
+  "auth.signUp": "साइन अप करें",
+  "auth.createAccount": "खाता बनाएँ",
+  "auth.haveAccount": "पहले से खाता है?",
+  "onboarding.badge": "अपने मार्गदर्शकों का सम्मान करें",
+  "onboarding.heroSub":
+    "अपनी अनमोल यादें, नेकी के वीडियो, शिक्षक देखभाल सहायता और मार्गदर्शकों के प्रति आभार सहेजने का एक शांत स्थान।",
+  "onboarding.mobileSub": "उनकी यादें, सीख और नेकी हमेशा अपने दिल के पास रखें।",
+  "onboarding.qrPrompt": "फ़ोन पर ऐप पाएं — QR स्कैन करें या खाता खोलें",
+
   "home.greeting.morning": "सुप्रभात,",
   "home.greeting.afternoon": "नमस्ते,",
   "home.greeting.evening": "शुभ संध्या,",
@@ -190,6 +275,8 @@ export const hi: Record<StringKey, string> = {
   "home.action.appreciation": "आभार",
   "home.action.voiceNote": "वॉइस नोट",
   "home.action.timeline": "टाइमलाइन",
+  "home.action.kindness": "नेकी वीडियो",
+  "home.action.careFund": "दवा और सहायता",
   "home.feed.title": "जिन्हें आप फ़ॉलो करते हैं",
   "home.feed.subtitle": "आपकी और आपके फ़ॉलो किए लोगों की नई पोस्ट",
   "home.feed.empty.title": "आपकी फ़ीड अभी खाली है",
@@ -198,6 +285,46 @@ export const hi: Record<StringKey, string> = {
   "home.feed.you": "आप",
   "home.people.title": "जिन्हें आप जान सकते हैं",
   "home.people.subtitle": "उन लोगों को फ़ॉलो करें जो अपने मार्गदर्शकों का सम्मान करते हैं",
+  "home.phoneCard.title": "फ़ोन पर खाता खोलें",
+  "home.phoneCard.subtitle": "फ़ोन पर खाता खोलने या Honodem इंस्टॉल करने के लिए QR कोड स्कैन करें।",
+  "home.phoneCard.cta": "QR इंस्टॉल",
+  "home.phoneCard.scanCta": "स्कैनर",
+
+  "kindness.inspire.title": "आज किसी को प्रेरित करें — नेकी के काम",
+  "kindness.inspire.subtitle": "शिक्षकों, मार्गदर्शकों और लोगों की मदद करने वाले सच्चे वीडियो",
+  "kindness.outOf.title": "निस्वार्थ नेकी (Out of Kindness)",
+  "kindness.outOf.subtitle": "सच्ची करुणा और आभार से किए गए नेक कामों के वीडियो",
+  "kindness.shareVideo": "नेकी वीडियो साझा करें",
+  "kindness.watchNow": "देखें",
+  "kindness.hubTitle": "नेकी के वीडियो",
+  "kindness.hubSubtitle": "प्रेरणा और निस्वार्थ दयालुता के दो विशेष वीडियो सेक्शन",
+
+  "donate.sectionTitle": "शिक्षक व मार्गदर्शक देखभाल कोष",
+  "donate.sectionSubtitle": "जो शिक्षक या मार्गदर्शक अस्वस्थ हैं, उनकी दवा व इलाज में मदद करें",
+  "donate.cta": "दवा/देखभाल सहायता दें",
+  "donate.startFund": "नया कोष शुरू करें",
+  "donate.raised": "जुटाए गए, लक्ष्य",
+  "donate.supporters": "सहयोगी",
+  "donate.medicationBadge": "दवा और स्वास्थ्य देखभाल",
+
+  "stats.badge": "स्थापित 2024",
+  "stats.title": "समय के साथ बढ़ता आभार",
+  "stats.subtitle": "हर श्रद्धांजलि, वीडियो और मदद सीमाओं से परे एक जीवंत विरासत बनाती है",
+  "stats.mentors": "सम्मानित मार्गदर्शक",
+  "stats.kindness": "नेकी के कार्य",
+  "stats.careAid": "दवा एवं देखभाल सहायता",
+  "stats.countries": "जुड़े हुए देश",
+
+  "lang.sectionTitle": "भाषा",
+  "lang.sectionSubtitle": "अपनी पसंदीदा भाषा चुनें",
+  "lang.activeBadge": "सक्रिय",
+
+  "qr.localLink": "स्थानीय लिंक (Local)",
+  "qr.countryLink": "देश और भाषा",
+  "qr.openAccount": "खाता खोलें",
+  "qr.openHome": "होम खोलें",
+  "qr.scanBtn": "स्कैनर खोलें",
+  "qr.installBtn": "ऐप QR इंस्टॉल",
 
   "profile.title": "प्रोफ़ाइल",
   "profile.post": "पोस्ट",
@@ -241,7 +368,7 @@ export const hi: Record<StringKey, string> = {
   "settings.appearance.footer": "स्वचालित आपके डिवाइस के रूप के अनुसार बदलता है।",
   "settings.appearance.nativeNote": "लाइट रूप अभी वेब पर उपलब्ध है और जल्द ही फ़ोन ऐप में आएगा।",
   "settings.language": "भाषा",
-  "settings.language.footer": "कुछ स्क्रीन का अनुवाद अभी जारी है और वे अंग्रेज़ी में दिख सकती हैं।",
+  "settings.language.footer": "आपकी चुनी हुई भाषा पूरे ऐप में लागू होती है।",
   "settings.account": "खाता और प्राथमिकताएँ",
   "settings.accountInfo": "खाते की जानकारी",
   "settings.accountInfo.sub": "नाम, यूज़रनेम, फ़ोटो और परिचय",

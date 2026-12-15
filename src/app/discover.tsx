@@ -331,7 +331,22 @@ export default function DiscoverScreen() {
           )}
 
           {/* ======================================================== */}
-          {/* 2. FEATURED STORY: Someone Changed Everything            */}
+          {/* 2. EXPLORE BY RELATIONSHIP (below search)                */}
+          {/* ======================================================== */}
+          <View
+            onLayout={(event) => {
+              filterSectionY.current = event.nativeEvent.layout.y;
+            }}
+          >
+            <CategoryList
+              categories={RELATIONSHIP_CATEGORIES}
+              selectedCategory={selectedCategory}
+              onSelectCategory={(cat) => setSelectedCategory(cat)}
+            />
+          </View>
+
+          {/* ======================================================== */}
+          {/* 3. FEATURED STORY                                        */}
           {/* ======================================================== */}
           {isFeaturedStoryMatching && (
             <FeaturedStory
@@ -342,28 +357,15 @@ export default function DiscoverScreen() {
           )}
 
           {/* ======================================================== */}
-          {/* 3. EXPLORE BY RELATIONSHIP                               */}
+          {/* 4. DISCOVER BY FEELING (Emotional Prompts)               */}
           {/* ======================================================== */}
-          <View onLayout={(event) => {
-            filterSectionY.current = event.nativeEvent.layout.y;
-          }}>
-            <CategoryList
-              categories={RELATIONSHIP_CATEGORIES}
-              selectedCategory={selectedCategory}
-              onSelectCategory={(cat) => setSelectedCategory(cat)}
-            />
-
-            {/* ======================================================== */}
-            {/* 4. DISCOVER BY FEELING (Emotional Prompts)               */}
-            {/* ======================================================== */}
-            <FeelingPrompts
-              prompts={FEELING_PROMPTS}
-              selectedThemeId={selectedThemeId}
-              onSelectTheme={(id) => {
-                setSelectedThemeId((prev) => (prev === id ? undefined : id));
-              }}
-            />
-          </View>
+          <FeelingPrompts
+            prompts={FEELING_PROMPTS}
+            selectedThemeId={selectedThemeId}
+            onSelectTheme={(id) => {
+              setSelectedThemeId((prev) => (prev === id ? undefined : id));
+            }}
+          />
 
           {/* ======================================================== */}
           {/* 5. STORIES THAT CHANGED A LIFE                           */}

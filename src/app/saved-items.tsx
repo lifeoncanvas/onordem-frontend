@@ -37,7 +37,7 @@ const SAVED_ITEM_FILTERS: {
   icon: keyof typeof Ionicons.glyphMap;
   iconColor: string;
 }[] = [
-  { id: "all", label: "All", icon: "sparkles", iconColor: Palette.accentGold },
+  { id: "all", label: "All", icon: "grid-outline", iconColor: Palette.accentGold },
   { id: "memories", label: "Memories", icon: "camera-outline", iconColor: Palette.accentPink },
   { id: "lessons", label: "Lessons", icon: "bulb-outline", iconColor: Palette.accentSky },
   { id: "stories", label: "Stories", icon: "bookmark-outline", iconColor: Palette.accentMint },
@@ -114,7 +114,6 @@ export default function SavedItemsScreen() {
     return "all";
   });
   const [searchQuery, setSearchQuery] = useState("");
-  const [sampleHeartSaved, setSampleHeartSaved] = useState(false);
   const [remindersEnabled, setRemindersEnabled] = useState(false);
 
   const syncStories = () => {
@@ -189,10 +188,10 @@ export default function SavedItemsScreen() {
   const startedCount = useMemo(() => {
     let count = 0;
     if (pinnedItems.length > 0) count++;
-    if (savedLessons.length > 0 || sampleHeartSaved) count++;
+    if (savedLessons.length > 0) count++;
     if (stories.length > 0) count++;
     return count;
-  }, [pinnedItems.length, savedLessons.length, sampleHeartSaved, stories.length]);
+  }, [pinnedItems.length, savedLessons.length, stories.length]);
 
   // Search filtering
   const query = searchQuery.trim().toLowerCase();
@@ -279,7 +278,7 @@ export default function SavedItemsScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea} edges={["top"]}>
-      <StatusBar barStyle="light-content" backgroundColor={Palette.iceWhite} />
+      <StatusBar barStyle="light-content" backgroundColor="#000000" />
 
       {/* Header */}
       <View style={styles.header}>
@@ -493,7 +492,7 @@ export default function SavedItemsScreen() {
                           style={styles.keepsakePhotoImage}
                         />
                         <View style={styles.keepsakePin}>
-                          <Ionicons name="sparkles" size={11} color={Palette.accentAmber} />
+                          <Ionicons name="bookmark" size={11} color={Palette.accentAmber} />
                         </View>
                       </View>
                       <View
@@ -527,7 +526,7 @@ export default function SavedItemsScreen() {
                       <Ionicons
                         name="arrow-forward"
                         size={15}
-                        color={Palette.textOnPrimary}
+                        color="#111111"
                       />
                     </TouchableOpacity>
                   </View>
@@ -538,64 +537,46 @@ export default function SavedItemsScreen() {
             {/* Section 2: Saved Lessons & Quotations */}
             {showLessons && (
               <View style={styles.sectionContainer}>
-                <View style={styles.sectionHeading}>
-                  <Text style={styles.sectionTitle}>
-                    Saved lessons & quotations
-                  </Text>
-                  <View style={styles.badgeContainer}>
-                    <Text style={styles.badgeText}>
-                      {filteredLessons.length + (sampleHeartSaved ? 1 : 0)}
-                    </Text>
-                  </View>
-                </View>
-
                 {filteredLessons.length > 0 ? (
-                  filteredLessons.map((lesson) => (
-                    <SavedContentRow
-                      key={`lesson-${lesson.id}`}
-                      title={lesson.title}
-                      subtitle={lesson.quote}
-                      icon="bookmark"
-                      onPress={() =>
-                        router.push({
-                          pathname: "/stories/[id]",
-                          params: { id: lesson.storyId },
-                        })
-                      }
-                      onRemove={() => removeLesson(lesson)}
-                      removeLabel="Remove saved lesson"
-                    />
-                  ))
+                  <>
+                    <View style={styles.sectionHeading}>
+                      <Text style={styles.sectionTitle}>
+                        Saved lessons & quotations
+                      </Text>
+                      <View style={styles.badgeContainer}>
+                        <Text style={styles.badgeText}>
+                          {filteredLessons.length}
+                        </Text>
+                      </View>
+                    </View>
+                    {filteredLessons.map((lesson) => (
+                      <SavedContentRow
+                        key={`lesson-${lesson.id}`}
+                        title={lesson.title}
+                        subtitle={lesson.quote}
+                        icon="bookmark"
+                        onPress={() =>
+                          router.push({
+                            pathname: "/stories/[id]",
+                            params: { id: lesson.storyId },
+                          })
+                        }
+                        onRemove={() => removeLesson(lesson)}
+                        removeLabel="Remove saved lesson"
+                      />
+                    ))}
+                  </>
                 ) : (
                   <View style={styles.card}>
-                    {/* Inner Sample Box */}
-                    <View style={styles.sampleBox}>
-                      <Text style={styles.sampleTag}>
-                        SAMPLE · TAP THE HEART TO SAVE
-                      </Text>
-                      <Text style={styles.sampleQuote}>
-                        Small steps still move you forward.
-                      </Text>
-                      <TouchableOpacity
-                        style={styles.sampleHeartButton}
-                        onPress={() => setSampleHeartSaved((prev) => !prev)}
-                        activeOpacity={0.8}
-                        accessibilityLabel="Save sample lesson"
-                      >
-                        <Ionicons
-                          name={sampleHeartSaved ? "heart" : "heart-outline"}
-                          size={18}
-                          color={sampleHeartSaved ? Palette.accentCoral : Palette.textPrimary}
-                        />
-                      </TouchableOpacity>
+                    <View style={styles.lessonCircleIcon}>
+                      <Ionicons name="bulb-outline" size={24} color="#111111" />
                     </View>
 
                     <Text style={styles.cardHeading}>
-                      Collect words worth keeping
+                      Collect words worth{"\n"}keeping
                     </Text>
                     <Text style={styles.cardDescription}>
-                      Save a guiding lesson or quotation from a story to return to
-                      it.
+                      Save a guiding lesson or quotation from a story to return to it.
                     </Text>
                     <TouchableOpacity
                       style={styles.cardButton}
@@ -606,7 +587,7 @@ export default function SavedItemsScreen() {
                       <Ionicons
                         name="arrow-forward"
                         size={15}
-                        color={Palette.textOnPrimary}
+                        color="#111111"
                       />
                     </TouchableOpacity>
                   </View>
@@ -644,7 +625,6 @@ export default function SavedItemsScreen() {
                   ))
                 ) : (
                   <View style={styles.card}>
-                    {/* Inner Sample Discover Box */}
                     <View style={styles.sampleDiscoverBox}>
                       <View style={styles.sampleBookIconBox}>
                         <Ionicons
@@ -679,7 +659,7 @@ export default function SavedItemsScreen() {
                       <Ionicons
                         name="arrow-forward"
                         size={15}
-                        color={Palette.textOnPrimary}
+                        color="#111111"
                       />
                     </TouchableOpacity>
                   </View>
@@ -693,13 +673,13 @@ export default function SavedItemsScreen() {
                 <Ionicons
                   name="notifications-outline"
                   size={20}
-                  color={Palette.textPrimary}
+                  color="#111111"
                 />
               </View>
               <View style={styles.reminderCopy}>
                 <Text style={styles.reminderTitle}>Gentle reminders</Text>
                 <Text style={styles.reminderSubtitle}>
-                  A weekly nudge to revisit what you saved.
+                  A weekly nudge to revisit what you saved
                 </Text>
               </View>
               <Pressable
@@ -751,11 +731,14 @@ function SavedContentRow({
   title: string;
   subtitle: string;
   imageUri?: string;
-  icon: "pin" | "bookmark";
+  icon: "pin" | "bookmark" | "person";
   onPress: () => void;
   onRemove: () => void;
   removeLabel: string;
 }) {
+  const iconName =
+    icon === "pin" ? "pin-outline" : icon === "person" ? "person-outline" : "book-outline";
+
   return (
     <View style={styles.row}>
       <TouchableOpacity
@@ -768,12 +751,8 @@ function SavedContentRow({
         {imageUri ? (
           <Image source={{ uri: imageUri }} style={styles.thumbnail} />
         ) : (
-          <View style={styles.thumbnailFallback}>
-            <Ionicons
-              name={icon === "pin" ? "pin-outline" : "book-outline"}
-              size={20}
-              color={Palette.textPrimary}
-            />
+          <View style={styles.thumbnailSkyBadge}>
+            <Ionicons name={iconName} size={22} color="#111111" />
           </View>
         )}
         <View style={styles.rowCopy}>
@@ -784,7 +763,7 @@ function SavedContentRow({
             {subtitle}
           </Text>
         </View>
-        <Ionicons name="chevron-forward" size={17} color={Palette.textSecondary} />
+        <Ionicons name="chevron-forward" size={17} color="rgba(235, 235, 245, 0.55)" />
       </TouchableOpacity>
       <TouchableOpacity
         onPress={onRemove}
@@ -793,7 +772,7 @@ function SavedContentRow({
         accessibilityRole="button"
         accessibilityLabel={removeLabel}
       >
-        <Ionicons name="bookmark" size={18} color={Palette.accentMint} />
+        <Ionicons name="bookmark" size={18} color="#7EECE0" />
       </TouchableOpacity>
     </View>
   );
@@ -825,7 +804,7 @@ const styles = StyleSheet.create({
   },
   safeArea: {
     flex: 1,
-    backgroundColor: Palette.iceWhite,
+    backgroundColor: "#000000",
   },
   header: {
     paddingHorizontal: 16,
@@ -888,12 +867,12 @@ const styles = StyleSheet.create({
 
   // Collection Tracker Card
   collectionCard: {
-    backgroundColor: Palette.surfaceCard,
+    backgroundColor: "#101214",
     borderRadius: 18,
     paddingHorizontal: 16,
     paddingVertical: 14,
     borderWidth: 1,
-    borderColor: Palette.borderSubtle,
+    borderColor: "rgba(255, 255, 255, 0.08)",
     marginTop: 4,
   },
   collectionCardRow: {
@@ -904,44 +883,45 @@ const styles = StyleSheet.create({
   collectionCardTitle: {
     fontSize: 13.5,
     fontWeight: "700",
-    color: Palette.textPrimary,
+    color: "#FFFFFF",
   },
   collectionCardCounter: {
     fontSize: 12,
-    color: Palette.textSecondary,
-    fontWeight: "500",
+    color: "#7EECE0",
+    fontWeight: "600",
   },
   progressTrack: {
-    height: 7,
-    borderRadius: 3.5,
-    backgroundColor: Palette.surfaceElevated,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: "#232528",
     marginTop: 10,
     overflow: "hidden",
   },
   progressBar: {
     height: "100%",
-    borderRadius: 3.5,
-    backgroundColor: Palette.accentSky,
+    borderRadius: 3,
+    backgroundColor: "#7EECE0",
   },
 
   // Search Bar
   searchBar: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: Palette.surfaceElevated,
-    borderRadius: 25,
+    backgroundColor: "#141517",
+    borderRadius: 24,
     height: 46,
     paddingHorizontal: 16,
     borderWidth: 1,
-    borderColor: Palette.borderSubtle,
+    borderColor: "rgba(255, 255, 255, 0.08)",
     marginTop: 14,
   },
   searchInput: {
     flex: 1,
     marginLeft: 10,
     fontSize: 13.5,
-    color: Palette.textPrimary,
+    color: "#FFFFFF",
     paddingVertical: 0,
+    ...(Platform.OS === "web" ? ({ outlineStyle: "none" } as any) : {}),
   },
 
   // Filters & Sort
@@ -1015,16 +995,16 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     fontFamily: AppFonts.displaySans,
-    fontSize: 21,
+    fontSize: 20,
     fontWeight: "800",
-    color: Palette.textPrimary,
+    color: "#FFFFFF",
     letterSpacing: -0.2,
   },
   badgeContainer: {
     minWidth: 26,
     height: 26,
     borderRadius: 13,
-    backgroundColor: Palette.surfaceElevated,
+    backgroundColor: "#181A1D",
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: 6,
@@ -1032,17 +1012,17 @@ const styles = StyleSheet.create({
   badgeText: {
     fontSize: 12,
     fontWeight: "800",
-    color: Palette.accentSky,
+    color: "#7EECE0",
   },
 
-  // Big White Cards
+  // Dark Cards
   card: {
-    backgroundColor: Palette.surfaceCard,
+    backgroundColor: "#101214",
     borderRadius: 22,
-    paddingVertical: 24,
-    paddingHorizontal: 16,
+    paddingVertical: 26,
+    paddingHorizontal: 20,
     borderWidth: 1,
-    borderColor: Palette.borderSubtle,
+    borderColor: "rgba(255, 255, 255, 0.08)",
     alignItems: "center",
   },
   memoryKeepsakeCard: {
@@ -1066,6 +1046,12 @@ const styles = StyleSheet.create({
     flex: 1,
     height: "100%",
     opacity: 0.25,
+  },
+  keepsakeRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    marginVertical: 4,
   },
   keepsakePhotoCard: {
     width: 68,
@@ -1096,26 +1082,41 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "rgba(255, 255, 255, 0.25)",
   },
-  cardHeading: {
-    fontSize: 16.5,
+  sampleTag: {
+    fontSize: 10,
     fontWeight: "800",
-    color: Palette.textPrimary,
+    letterSpacing: 0.8,
+    color: Palette.accentSky,
+  },
+  lessonCircleIcon: {
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    backgroundColor: "#7EECE0",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  cardHeading: {
+    fontSize: 18,
+    lineHeight: 23,
+    fontWeight: "800",
+    color: "#FFFFFF",
     marginTop: 18,
     textAlign: "center",
     fontFamily: AppFonts.displaySans,
   },
   cardDescription: {
     fontSize: 12.5,
-    color: Palette.textSecondary,
+    color: "rgba(235, 235, 245, 0.58)",
     textAlign: "center",
-    marginTop: 6,
+    marginTop: 8,
     lineHeight: 18,
     maxWidth: 270,
     fontFamily: AppFonts.body,
   },
   cardButton: {
-    backgroundColor: Palette.accentMint,
-    borderRadius: 24,
+    backgroundColor: "#7EECE0",
+    borderRadius: 999,
     paddingVertical: 12,
     paddingHorizontal: 22,
     flexDirection: "row",
@@ -1128,71 +1129,6 @@ const styles = StyleSheet.create({
     fontSize: 13.5,
     fontWeight: "800",
     fontFamily: AppFonts.body,
-  },
-
-  // Keepsake placeholders
-  keepsakeRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    marginVertical: 4,
-  },
-  keepsakePlaceholder: {
-    width: 66,
-    height: 78,
-    borderRadius: 14,
-    backgroundColor: Palette.surfaceElevated,
-    borderWidth: 1.5,
-    borderColor: Palette.borderSubtle,
-    borderStyle: "dashed",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-
-  // Sample Lesson Box
-  sampleBox: {
-    width: "100%",
-    backgroundColor: Palette.surfaceElevated,
-    borderRadius: 16,
-    borderWidth: 1.5,
-    borderColor: Palette.borderSubtle,
-    borderStyle: "dashed",
-    padding: 16,
-  },
-  sampleTag: {
-    fontSize: 10,
-    fontWeight: "800",
-    letterSpacing: 0.8,
-    color: Palette.accentSky,
-  },
-  sampleQuote: {
-    fontFamily: AppFonts.body,
-    fontSize: 18,
-    fontWeight: "800",
-    color: Palette.textPrimary,
-    marginTop: 8,
-    lineHeight: 24,
-    maxWidth: "88%",
-  },
-  sampleHeartButton: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: Palette.surfaceCard,
-    alignItems: "center",
-    justifyContent: "center",
-    alignSelf: "flex-end",
-    marginTop: 8,
-    borderWidth: 1,
-    borderColor: Palette.borderSubtle,
-    ...Platform.select({
-      ios: {
-        boxShadow: "0px 1px 2px rgba(0, 0, 0, 0.05)",
-      },
-      android: {
-        elevation: 1,
-      },
-    }),
   },
 
   // Sample Discover Box
@@ -1233,20 +1169,22 @@ const styles = StyleSheet.create({
 
   // Reminders Card
   reminderCard: {
-    backgroundColor: Palette.surfaceCard,
-    borderRadius: 20,
+    backgroundColor: "#101214",
+    borderRadius: 18,
+    borderWidth: 1,
+    borderColor: "rgba(255, 255, 255, 0.08)",
     padding: 16,
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
-    marginTop: 20,
+    marginTop: 18,
     marginBottom: 20,
   },
   reminderIconCircle: {
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: Palette.accentMint,
+    backgroundColor: "#7EECE0",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -1254,51 +1192,50 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   reminderTitle: {
-    color: Palette.textPrimary,
-    fontSize: 14,
+    color: "#FFFFFF",
+    fontSize: 14.5,
     fontWeight: "700",
   },
   reminderSubtitle: {
-    color: Palette.textSecondary,
-    fontSize: 11.5,
-    marginTop: 3,
+    color: "rgba(235, 235, 245, 0.58)",
+    fontSize: 12,
+    marginTop: 2,
     lineHeight: 16,
   },
   toggleTrack: {
     width: 48,
     height: 28,
     borderRadius: 14,
-    backgroundColor: "transparent",
-    borderWidth: 1.5,
-    borderColor: Palette.textSecondary,
+    backgroundColor: "#2C2C30",
     justifyContent: "center",
-    paddingHorizontal: 2,
+    paddingHorizontal: 3,
   },
   toggleTrackActive: {
-    backgroundColor: Palette.accentMint,
+    backgroundColor: "#7EECE0",
   },
   toggleThumb: {
     width: 22,
     height: 22,
     borderRadius: 11,
-    backgroundColor: Palette.textOnPrimary,
+    backgroundColor: "#FFFFFF",
   },
   toggleThumbActive: {
     alignSelf: "flex-end",
+    backgroundColor: "#111111",
   },
 
   // Populated Saved Items List
   row: {
-    minHeight: 84,
+    minHeight: 78,
     flexDirection: "row",
     alignItems: "center",
     marginBottom: 10,
     paddingLeft: 12,
-    paddingRight: 6,
+    paddingRight: 8,
     borderRadius: 18,
     borderWidth: 1,
-    borderColor: Palette.borderSubtle,
-    backgroundColor: Palette.surfaceCard,
+    borderColor: "rgba(255, 255, 255, 0.08)",
+    backgroundColor: "#101214",
   },
   rowMain: {
     flex: 1,
@@ -1307,33 +1244,33 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   thumbnail: {
-    width: 56,
-    height: 60,
-    borderRadius: 12,
-    backgroundColor: Palette.surfaceElevated,
+    width: 54,
+    height: 54,
+    borderRadius: 14,
+    backgroundColor: "#1C1E22",
   },
-  thumbnailFallback: {
-    width: 56,
-    height: 60,
-    borderRadius: 12,
+  thumbnailSkyBadge: {
+    width: 54,
+    height: 54,
+    borderRadius: 14,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: Palette.surfaceElevated,
+    backgroundColor: "#8CC8FF",
   },
   rowCopy: {
     flex: 1,
     paddingVertical: 10,
   },
   rowTitle: {
-    color: Palette.textPrimary,
-    fontSize: 13,
-    fontWeight: "700",
-    lineHeight: 18,
+    color: "#FFFFFF",
+    fontSize: 14.5,
+    fontWeight: "800",
+    lineHeight: 19,
   },
   rowSubtitle: {
-    marginTop: 4,
-    color: Palette.textSecondary,
-    fontSize: 11,
+    marginTop: 3,
+    color: "rgba(235, 235, 245, 0.55)",
+    fontSize: 12,
   },
   removeButton: {
     width: 42,

@@ -6,10 +6,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
-import { Palette } from "@/constants/theme";
-import { textShadow } from "@/constants/textShadow";
 import { Story } from "@/types/story";
 
 interface FeaturedStoryProps {
@@ -25,38 +22,18 @@ export default function FeaturedStory({
 }: FeaturedStoryProps) {
   return (
     <View style={styles.container}>
-      {/* Editorial Section Header */}
-      <View style={styles.sectionMeta}>
-        <View style={styles.sectionBadge}>
-          <Ionicons name="sparkles" size={12} color={Palette.turquoise} />
-          <Text style={styles.sectionLabel}>FEATURED STORY</Text>
-        </View>
-        <Text style={styles.headline}>Someone Changed Everything</Text>
-      </View>
-
-      {/* Featured Editorial Card */}
       <View style={styles.card}>
-        {/* Large Hero Image */}
+        {/* Top Hero Image */}
         <View style={styles.imageWrapper}>
           <Image
             source={{ uri: story.imageUrl }}
             style={styles.image}
             resizeMode="cover"
           />
-          <LinearGradient
-            colors={[
-              "rgba(84, 0, 14, 0.05)",
-              "rgba(84, 0, 14, 0.45)",
-              "rgba(84, 0, 14, 0.92)",
-            ]}
-            locations={[0, 0.55, 1]}
-            style={styles.gradientOverlay}
-          />
+          <View style={styles.imageTint} />
 
-          {/* Floating Top Bar: Relationship Badge + Bookmark */}
           <View style={styles.imageTopRow}>
             <View style={styles.relationshipTag}>
-              <Ionicons name="school" size={12} color={Palette.deepTeal} />
               <Text style={styles.relationshipText}>{story.relationship}</Text>
             </View>
 
@@ -74,40 +51,39 @@ export default function FeaturedStory({
             >
               <Ionicons
                 name={story.isBookmarked ? "bookmark" : "bookmark-outline"}
-                size={18}
-                color={story.isBookmarked ? Palette.turquoise : Palette.pureWhite}
+                size={16}
+                color={story.isBookmarked ? "#7DD3FC" : "#FFFFFF"}
               />
             </TouchableOpacity>
           </View>
-
-          {/* Text Over Gradient */}
-          <View style={styles.overlayContent}>
-            <Text style={styles.storyTitle} numberOfLines={2}>
-              {story.title}
-            </Text>
-            <Text style={styles.storyExcerpt} numberOfLines={3}>
-              &ldquo;{story.excerpt}&rdquo;
-            </Text>
-          </View>
         </View>
 
-        {/* Bottom Editorial Bar with Action */}
-        <View style={styles.cardFooter}>
-          <View style={styles.authorMeta}>
-            <Text style={styles.authorText}>{story.author}</Text>
-            <Text style={styles.readTimeText}>• {story.readTime}</Text>
-          </View>
+        {/* Dark Editorial Card Body */}
+        <View style={styles.cardBody}>
+          <Text style={styles.sectionLabel}>FEATURED STORY</Text>
+          <Text style={styles.storyTitle} numberOfLines={2}>
+            {story.title}
+          </Text>
+          <Text style={styles.storyExcerpt} numberOfLines={3}>
+            “{story.excerpt}”
+          </Text>
 
-          <TouchableOpacity
-            onPress={() => onReadStory(story)}
-            activeOpacity={0.85}
-            style={styles.readBtn}
-            accessibilityRole="button"
-            accessibilityLabel={`Read story: ${story.title}`}
-          >
-            <Text style={styles.readBtnText}>Read Their Story</Text>
-            <Ionicons name="arrow-forward" size={15} color={Palette.pureWhite} />
-          </TouchableOpacity>
+          <View style={styles.cardFooter}>
+            <Text style={styles.authorMeta} numberOfLines={2}>
+              {story.author} • {story.readTime}
+            </Text>
+
+            <TouchableOpacity
+              onPress={() => onReadStory(story)}
+              activeOpacity={0.85}
+              style={styles.readBtn}
+              accessibilityRole="button"
+              accessibilityLabel={`Read story: ${story.title}`}
+            >
+              <Text style={styles.readBtnText}>Read Their Story</Text>
+              <Ionicons name="arrow-forward" size={14} color="#111111" />
+            </TouchableOpacity>
+          </View>
         </View>
       </View>
     </View>
@@ -117,50 +93,29 @@ export default function FeaturedStory({
 const styles = StyleSheet.create({
   container: {
     paddingHorizontal: 20,
-    marginBottom: 28,
-  },
-  sectionMeta: {
-    marginBottom: 12,
-  },
-  sectionBadge: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 5,
-    marginBottom: 4,
-  },
-  sectionLabel: {
-    fontSize: 11,
-    fontWeight: "800",
-    color: Palette.turquoise,
-    letterSpacing: 1.2,
-  },
-  headline: {
-    fontSize: 22,
-    fontWeight: "800",
-    color: Palette.deepTeal,
-    letterSpacing: -0.4,
+    marginBottom: 24,
   },
   card: {
-    borderRadius: 22,
-    backgroundColor: Palette.pureWhite,
+    borderRadius: 24,
+    backgroundColor: "#0E0E11",
     overflow: "hidden",
     borderWidth: 1,
-    borderColor: Palette.borderSubtle,
-    boxShadow: "0px 8px 18px rgba(0, 0, 0, 0.12)",
+    borderColor: "rgba(255, 255, 255, 0.09)",
   },
   imageWrapper: {
-    height: 250,
+    height: 150,
     width: "100%",
     position: "relative",
-    justifyContent: "space-between",
+    backgroundColor: "#2C2224",
   },
   image: {
     ...StyleSheet.absoluteFill,
     width: "100%",
     height: "100%",
   },
-  gradientOverlay: {
+  imageTint: {
     ...StyleSheet.absoluteFill,
+    backgroundColor: "rgba(38, 24, 26, 0.35)",
   },
   imageTopRow: {
     flexDirection: "row",
@@ -170,90 +125,77 @@ const styles = StyleSheet.create({
     zIndex: 2,
   },
   relationshipTag: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 5,
-    backgroundColor: Palette.mintMist,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 12,
-    boxShadow: "0px 1px 3px rgba(0, 0, 0, 0.15)",
+    backgroundColor: "#FCE883",
+    paddingHorizontal: 14,
+    paddingVertical: 6,
+    borderRadius: 999,
   },
   relationshipText: {
-    fontSize: 11,
-    fontWeight: "800",
-    color: Palette.deepTeal,
-    letterSpacing: 0.3,
+    fontSize: 12,
+    fontWeight: "700",
+    color: "#111111",
   },
   bookmarkBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: "rgba(0, 0, 0, 0.35)",
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: "rgba(0, 0, 0, 0.38)",
     justifyContent: "center",
     alignItems: "center",
     borderWidth: 1,
-    borderColor: "rgba(255, 255, 255, 0.25)",
+    borderColor: "rgba(255, 255, 255, 0.2)",
   },
-  overlayContent: {
-    paddingHorizontal: 16,
-    paddingBottom: 16,
-    zIndex: 2,
+  cardBody: {
+    padding: 18,
+    backgroundColor: "#0E0E11",
+  },
+  sectionLabel: {
+    fontSize: 10.5,
+    fontWeight: "800",
+    color: "#67D2FF",
+    letterSpacing: 1.2,
+    marginBottom: 6,
   },
   storyTitle: {
-    fontSize: 21,
-    fontWeight: "800",
-    color: Palette.pureWhite,
-    marginBottom: 6,
+    fontSize: 22,
+    lineHeight: 27,
+    fontWeight: "900",
+    color: "#FFFFFF",
+    marginBottom: 8,
     letterSpacing: -0.3,
-    ...textShadow(0, 1, 4, "rgba(0, 0, 0, 0.45)"),
   },
   storyExcerpt: {
-    fontSize: 13.5,
-    color: "rgba(255, 248, 240, 0.95)",
+    fontSize: 13,
+    color: "rgba(235, 235, 245, 0.72)",
     lineHeight: 19,
     fontStyle: "italic",
-    ...textShadow(0, 1, 3, "rgba(0, 0, 0, 0.45)"),
+    marginBottom: 18,
   },
   cardFooter: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    backgroundColor: Palette.pureWhite,
-    borderTopWidth: 1,
-    borderColor: "rgba(177, 167, 166, 0.18)",
+    gap: 12,
   },
   authorMeta: {
-    flexDirection: "row",
-    alignItems: "center",
     flex: 1,
-    paddingRight: 10,
-  },
-  authorText: {
     fontSize: 12,
-    fontWeight: "700",
-    color: Palette.deepTeal,
-  },
-  readTimeText: {
-    fontSize: 11,
-    color: Palette.textMuted,
-    marginLeft: 4,
+    lineHeight: 16,
+    color: "rgba(235, 235, 245, 0.65)",
+    fontWeight: "500",
   },
   readBtn: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 6,
-    backgroundColor: Palette.oceanTeal, // Ocean Teal primary CTA
-    paddingHorizontal: 14,
-    paddingVertical: 9,
-    borderRadius: 20,
-    boxShadow: "0px 3px 6px rgba(0, 0, 0, 0.25)",
+    gap: 8,
+    backgroundColor: "#FFFFFF",
+    paddingHorizontal: 18,
+    paddingVertical: 10,
+    borderRadius: 999,
   },
   readBtnText: {
-    fontSize: 12,
-    fontWeight: "700",
-    color: Palette.pureWhite,
+    fontSize: 12.5,
+    fontWeight: "800",
+    color: "#111111",
   },
 });

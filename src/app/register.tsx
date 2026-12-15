@@ -22,10 +22,14 @@ import { api, setAuthToken } from "@/services/api";
 import { userProfileService } from "@/services/userProfileService";
 import { GoogleLogo } from "@/components/SocialLogos";
 import { signInWithGoogle } from "@/services/auth";
+import { useLanguage, useT } from "@/i18n";
+import LanguageFooterSection from "@/components/common/LanguageFooterSection";
 
 type Step = "FORM" | "OTP";
 
 export default function Register() {
+  const t = useT();
+  const activeLang = useLanguage();
   const insets = useSafeAreaInsets();
   const { height: windowHeight } = useWindowDimensions();
   const isCompactHeight = windowHeight < 780;
@@ -400,7 +404,7 @@ export default function Register() {
             accessibilityLabel="Back"
           >
             <Ionicons name="chevron-back" size={26} color={SystemColors.blue} />
-            <Text style={styles.backButtonText}>Back</Text>
+            <Text style={styles.backButtonText}>{t("nav.back")}</Text>
           </TouchableOpacity>
 
           {step === "OTP" ? (
@@ -547,10 +551,10 @@ export default function Register() {
                 />
               </View>
 
-              <Text style={styles.title} accessibilityRole="header">Create Account</Text>
+              <Text style={styles.title} accessibilityRole="header">{t("auth.createAccount")}</Text>
 
               <Text style={[styles.subtitle, isCompactHeight && styles.subtitleCompact]}>
-                Start remembering and celebrating the people who shaped your journey.
+                {t("onboarding.mobileSub")}
               </Text>
 
               {/* Error Banner */}
@@ -672,14 +676,14 @@ export default function Register() {
                     <Text style={styles.buttonText}>Creating Account...</Text>
                   </View>
                 ) : (
-                  <Text style={styles.buttonText}>Create Account</Text>
+                  <Text style={styles.buttonText}>{t("auth.createAccount")}</Text>
                 )}
               </TouchableOpacity>
 
               {/* Divider OR */}
               <View style={[styles.dividerRow, isCompactHeight && styles.dividerRowCompact]}>
                 <View style={styles.dividerLine} />
-                <Text style={styles.dividerText}>or</Text>
+                <Text style={styles.dividerText}>{t("auth.or")}</Text>
                 <View style={styles.dividerLine} />
               </View>
 
@@ -690,28 +694,30 @@ export default function Register() {
                 activeOpacity={0.85}
                 disabled={loading || googleLoading}
                 accessibilityRole="button"
-                accessibilityLabel="Sign up with Google"
+                accessibilityLabel={t("auth.continueGoogle")}
               >
                 {googleLoading ? (
                   <ActivityIndicator color={SystemColors.label} size="small" />
                 ) : (
                   <View style={styles.googleButtonContent}>
                     <GoogleLogo size={20} />
-                    <Text style={styles.googleButtonText}>Continue with Google</Text>
+                    <Text style={styles.googleButtonText}>{t("auth.continueGoogle")}</Text>
                   </View>
                 )}
               </TouchableOpacity>
 
               <TouchableOpacity
-                onPress={() => router.replace("/login")}
+                onPress={() => router.replace(`/${activeLang}/login` as never)}
                 activeOpacity={0.6}
                 style={styles.loginTouch}
                 accessibilityRole="link"
               >
                 <Text style={styles.loginText}>
-                  Already have an account? <Text style={styles.loginLink}>Log In</Text>
+                  {t("auth.haveAccount")} <Text style={styles.loginLink}>{t("auth.logIn")}</Text>
                 </Text>
               </TouchableOpacity>
+
+              <LanguageFooterSection compact targetPage="/register" />
             </View>
           )}
 

@@ -135,6 +135,7 @@ export default function VideoUploadModal({
       excerpt: caption.trim() || "A video remembrance captured in deep gratitude.",
       story: caption.trim() || "A video remembrance captured in deep gratitude.",
       imageUri: "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=800&auto=format&fit=crop&q=80",
+      videoUris: [videoUri],
       year: new Date().getFullYear().toString(),
       emotion: "Gratitude",
       emotionColor: "#8FD3FF",

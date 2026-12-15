@@ -15,6 +15,7 @@ import { router } from "expo-router";
 import { AppFonts, Layout, SystemColors, TextStyles } from "@/constants/theme";
 import { getAuthToken } from "@/services/api";
 import { useReduceMotion } from "@/hooks/useReduceMotion";
+import { languageService } from "@/i18n";
 
 // HIG › Onboarding: show a splash "just long enough for people to absorb the
 // information at a glance". Tap anywhere to skip.
@@ -35,17 +36,20 @@ export default function SplashScreen() {
   const navigateNext = React.useCallback(async () => {
     if (hasNavigated.current) return;
     hasNavigated.current = true;
+    await languageService.initialize();
+    const lang = languageService.get();
     const token = await getAuthToken().catch(() => null);
-    router.replace(token ? "/home" : "/onboarding");
+    router.replace((token ? `/${lang}/home` : `/${lang}/onboarding`) as never);
   }, []);
 
   useEffect(() => {
     // Resume immediately when already signed in.
-    getAuthToken()
-      .then((token) => {
+    Promise.all([languageService.initialize(), getAuthToken().catch(() => null)])
+      .then(([, token]) => {
         if (token && !hasNavigated.current) {
           hasNavigated.current = true;
-          router.replace("/home");
+          const lang = languageService.get();
+          router.replace(`/${lang}/home` as never);
         }
       })
       .catch(() => {});

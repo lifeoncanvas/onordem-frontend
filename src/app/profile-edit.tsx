@@ -4,6 +4,7 @@ import {
   Alert,
   Image,
   KeyboardAvoidingView,
+  Platform,
   ScrollView,
   StatusBar,
   StyleSheet,
@@ -18,7 +19,6 @@ import { Ionicons } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
 import { persistImageUri } from "@/utils/persistMedia";
 
-import { Palette } from "@/constants/theme";
 import { UserProfile, userProfileService } from "@/services/userProfileService";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -148,9 +148,11 @@ export default function ProfileEditScreen() {
     else router.replace("/profile");
   };
 
+  const bioProgress = Math.min(100, Math.round((bio.length / 160) * 100));
+
   return (
     <SafeAreaView style={styles.safeArea} edges={["top"]}>
-      <StatusBar barStyle="light-content" backgroundColor={Palette.iceWhite} />
+      <StatusBar barStyle="light-content" backgroundColor="#000000" />
       <View style={styles.header}>
         <TouchableOpacity
           onPress={cancel}
@@ -158,10 +160,10 @@ export default function ProfileEditScreen() {
           accessibilityRole="button"
           accessibilityLabel="Cancel profile editing"
         >
-          <Ionicons name="close" size={23} color={Palette.deepTeal} />
+          <Ionicons name="close" size={20} color="#FFFFFF" />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Edit your profile</Text>
-        <View style={styles.headerButton} />
+        <View style={styles.headerSpacer} />
       </View>
 
       <KeyboardAvoidingView
@@ -171,7 +173,7 @@ export default function ProfileEditScreen() {
         <ScrollView
           contentContainerStyle={[
             styles.content,
-            { paddingBottom: Math.max(insets.bottom + 24, 40) },
+            { paddingBottom: Math.max(insets.bottom + 24, 36) },
           ]}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
@@ -184,13 +186,13 @@ export default function ProfileEditScreen() {
             accessibilityLabel="Choose a profile photograph"
           >
             <View style={styles.avatar}>
-              <Text style={styles.avatarFallback}>{getInitials(profile.name)}</Text>
+              <Text style={styles.avatarFallback}>{getInitials(name || profile.name)}</Text>
               {avatarUri ? (
                 <Image source={{ uri: avatarUri }} style={styles.avatarImage} />
               ) : null}
             </View>
             <View style={styles.photoButton}>
-              <Ionicons name="camera-outline" size={16} color={Palette.deepTeal} />
+              <Ionicons name="camera-outline" size={16} color="#FFFFFF" />
               <Text style={styles.photoButtonText}>Change photograph</Text>
             </View>
           </TouchableOpacity>
@@ -198,70 +200,116 @@ export default function ProfileEditScreen() {
           <Text style={styles.intro}>
             The details that make this archive yours.
           </Text>
+
           {isLoading ? (
-            <ActivityIndicator color={Palette.turquoise} style={styles.loader} />
+            <ActivityIndicator color="#7DD3FC" style={styles.loader} />
           ) : (
             <>
-              <Field label="FULL NAME">
-                <TextInput
-                  value={name}
-                  onChangeText={setName}
-                  style={styles.input}
-                  placeholder="Your full name"
-                  placeholderTextColor={Palette.textMuted}
-                  autoCapitalize="words"
-                  maxLength={80}
-                />
-              </Field>
-              <Field label="USERNAME">
-                <View style={styles.usernameInput}>
-                  <Text style={styles.usernamePrefix}>@</Text>
-                  <TextInput
-                    value={username}
-                    onChangeText={(value) => setUsername(value.replace(/^@/, ""))}
-                    style={[styles.input, styles.usernameTextInput]}
-                    placeholder="yourname"
-                    placeholderTextColor={Palette.textMuted}
-                    autoCapitalize="none"
-                    autoCorrect={false}
-                    maxLength={24}
-                  />
+              {/* Identity Fields Card */}
+              <View style={styles.groupCard}>
+                {/* Full Name */}
+                <View style={styles.fieldRow}>
+                  <View style={[styles.iconBadge, styles.iconBadgeMint]}>
+                    <Ionicons name="person-outline" size={18} color="#111111" />
+                  </View>
+                  <View style={styles.fieldBody}>
+                    <Text style={styles.fieldLabel}>FULL NAME</Text>
+                    <TextInput
+                      value={name}
+                      onChangeText={setName}
+                      style={styles.inlineInput}
+                      placeholder="Your full name"
+                      placeholderTextColor="rgba(235, 235, 245, 0.35)"
+                      autoCapitalize="words"
+                      maxLength={80}
+                    />
+                  </View>
                 </View>
-                <Text style={styles.helperText}>
-                  Usernames are stored on this device; availability cannot be checked without an account service.
-                </Text>
-              </Field>
-              <Field label="EMAIL">
-                <TextInput
-                  value={email}
-                  onChangeText={setEmail}
-                  style={styles.input}
-                  placeholder="you@example.com"
-                  placeholderTextColor={Palette.textMuted}
-                  keyboardType="email-address"
-                  autoCapitalize="none"
-                  autoCorrect={false}
-                />
-              </Field>
-              <Field label="BIO">
+
+                <View style={styles.rowDivider} />
+
+                {/* Username */}
+                <View style={styles.fieldRow}>
+                  <View style={[styles.iconBadge, styles.iconBadgePink]}>
+                    <Ionicons name="at" size={18} color="#111111" />
+                  </View>
+                  <View style={styles.fieldBody}>
+                    <Text style={styles.fieldLabel}>USERNAME</Text>
+                    <View style={styles.usernameInlineRow}>
+                      <Text style={styles.usernamePrefix}>@</Text>
+                      <TextInput
+                        value={username}
+                        onChangeText={(value) => setUsername(value.replace(/^@/, ""))}
+                        style={[styles.inlineInput, styles.usernameTextInput]}
+                        placeholder="yourname"
+                        placeholderTextColor="rgba(235, 235, 245, 0.35)"
+                        autoCapitalize="none"
+                        autoCorrect={false}
+                        maxLength={24}
+                      />
+                    </View>
+                    <Text style={styles.helperText}>
+                      Usernames are stored on this device; availability cannot be checked without an account service.
+                    </Text>
+                  </View>
+                </View>
+
+                <View style={styles.rowDivider} />
+
+                {/* Email */}
+                <View style={styles.fieldRow}>
+                  <View style={[styles.iconBadge, styles.iconBadgePeach]}>
+                    <Ionicons name="mail-outline" size={18} color="#111111" />
+                  </View>
+                  <View style={styles.fieldBody}>
+                    <Text style={styles.fieldLabel}>EMAIL</Text>
+                    <TextInput
+                      value={email}
+                      onChangeText={setEmail}
+                      style={styles.inlineInput}
+                      placeholder="you@example.com"
+                      placeholderTextColor="rgba(235, 235, 245, 0.35)"
+                      keyboardType="email-address"
+                      autoCapitalize="none"
+                      autoCorrect={false}
+                    />
+                  </View>
+                </View>
+              </View>
+
+              {/* Bio Card */}
+              <View style={styles.bioCard}>
+                <View style={styles.bioHeaderRow}>
+                  <View style={styles.bioHeaderLeft}>
+                    <View style={[styles.iconBadgeSmall, styles.iconBadgeLavender]}>
+                      <Ionicons name="reorder-three-outline" size={18} color="#111111" />
+                    </View>
+                    <Text style={styles.bioLabel}>BIO</Text>
+                  </View>
+                  <Text style={styles.characterCount}>{bio.length}/160</Text>
+                </View>
+
                 <TextInput
                   value={bio}
                   onChangeText={setBio}
-                  style={[styles.input, styles.bioInput]}
+                  style={styles.bioInput}
                   placeholder="A few words about your gratitude"
-                  placeholderTextColor={Palette.textMuted}
+                  placeholderTextColor="rgba(235, 235, 245, 0.35)"
                   multiline
                   maxLength={160}
                   textAlignVertical="top"
                 />
-                <Text style={styles.characterCount}>{bio.length}/160</Text>
-              </Field>
+
+                <View style={styles.progressTrack}>
+                  <View style={[styles.progressFill, { width: `${bioProgress}%` }]} />
+                </View>
+              </View>
             </>
           )}
 
           {errorMessage ? (
             <View style={styles.errorBox}>
-              <Ionicons name="alert-circle-outline" size={17} color="#9E2A2B" />
+              <Ionicons name="alert-circle-outline" size={17} color="#FF9F9A" />
               <Text style={styles.errorText}>{errorMessage}</Text>
             </View>
           ) : null}
@@ -279,11 +327,11 @@ export default function ProfileEditScreen() {
               style={[styles.saveButton, (isSaving || isLoading) && styles.disabledButton]}
               onPress={saveProfile}
               disabled={isSaving || isLoading}
-              activeOpacity={0.82}
+              activeOpacity={0.85}
               accessibilityRole="button"
             >
               {isSaving ? (
-                <ActivityIndicator color={Palette.pureWhite} />
+                <ActivityIndicator color="#111111" />
               ) : (
                 <Text style={styles.saveText}>Save changes</Text>
               )}
@@ -292,15 +340,6 @@ export default function ProfileEditScreen() {
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
-  );
-}
-
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <View style={styles.field}>
-      <Text style={styles.fieldLabel}>{label}</Text>
-      {children}
-    </View>
   );
 }
 
@@ -315,7 +354,7 @@ function getInitials(name: string): string {
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: Palette.iceWhite },
+  safeArea: { flex: 1, backgroundColor: "#000000" },
   flex: { flex: 1 },
   header: {
     height: 54,
@@ -324,123 +363,232 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
   },
-  headerButton: { width: 42, height: 42, justifyContent: "center" },
+  headerButton: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: "#1C1C1E",
+    borderWidth: 1,
+    borderColor: "rgba(255, 255, 255, 0.08)",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  headerSpacer: { width: 38, height: 38 },
   headerTitle: {
-    color: Palette.deepTeal,
-    fontSize: 21,
+    color: "#FFFFFF",
+    fontSize: 18,
     fontWeight: "800",
+    letterSpacing: -0.2,
   },
   content: {
     width: "100%",
-    maxWidth: 600,
+    maxWidth: 560,
     alignSelf: "center",
-    padding: 20,
-    paddingBottom: 40,
+    paddingHorizontal: 18,
+    paddingTop: 8,
+    paddingBottom: 36,
   },
-  photoPicker: { alignItems: "center", marginTop: 11 },
+  photoPicker: { alignItems: "center", marginTop: 6 },
   avatar: {
-    width: 104,
-    height: 104,
-    borderRadius: 52,
-    borderWidth: 3,
-    borderColor: Palette.turquoise,
-    backgroundColor: Palette.mintMist,
+    width: 96,
+    height: 96,
+    borderRadius: 48,
+    borderWidth: 1.5,
+    borderColor: "#7DD3FC",
+    backgroundColor: "#1D1D20",
     justifyContent: "center",
     alignItems: "center",
     overflow: "hidden",
   },
   avatarFallback: {
-    color: Palette.deepTeal,
+    color: "#FFFFFF",
     fontSize: 32,
-    fontWeight: "800",
+    fontWeight: "900",
   },
   avatarImage: { position: "absolute", width: "100%", height: "100%" },
   photoButton: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 6,
-    marginTop: 10,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 15,
-    backgroundColor: Palette.mintMist,
+    gap: 7,
+    marginTop: 14,
+    paddingHorizontal: 18,
+    paddingVertical: 10,
+    borderRadius: 999,
+    backgroundColor: "#1C1C1E",
+    borderWidth: 1,
+    borderColor: "rgba(255, 255, 255, 0.08)",
   },
-  photoButtonText: { color: Palette.deepTeal, fontSize: 12, fontWeight: "700" },
+  photoButtonText: { color: "#FFFFFF", fontSize: 13, fontWeight: "700" },
   intro: {
-    marginTop: 20,
-    marginBottom: 22,
-    color: Palette.textSecondary,
-    fontSize: 16,
+    marginTop: 14,
+    marginBottom: 18,
+    color: "rgba(235, 235, 245, 0.55)",
+    fontSize: 12.5,
     textAlign: "center",
   },
   loader: { marginVertical: 24 },
-  field: { marginBottom: 18 },
-  fieldLabel: {
-    marginBottom: 7,
-    color: Palette.textSecondary,
-    fontSize: 10,
-    fontWeight: "800",
-    letterSpacing: 1.1,
-  },
-  input: {
-    minHeight: 49,
-    paddingHorizontal: 14,
+  groupCard: {
+    backgroundColor: "#121214",
+    borderRadius: 22,
     borderWidth: 1,
-    borderColor: Palette.borderSubtle,
-    borderRadius: 13,
-    backgroundColor: Palette.pureWhite,
-    color: Palette.deepTeal,
-    fontSize: 14,
+    borderColor: "rgba(255, 255, 255, 0.07)",
+    paddingHorizontal: 16,
+    paddingVertical: 6,
+    marginBottom: 14,
   },
-  usernameInput: { flexDirection: "row", alignItems: "center" },
+  fieldRow: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: 14,
+    paddingVertical: 12,
+  },
+  rowDivider: {
+    height: StyleSheet.hairlineWidth,
+    backgroundColor: "rgba(255, 255, 255, 0.07)",
+  },
+  iconBadge: {
+    width: 38,
+    height: 38,
+    borderRadius: 12,
+    alignItems: "center",
+    justifyContent: "center",
+    marginTop: 2,
+  },
+  iconBadgeSmall: {
+    width: 32,
+    height: 32,
+    borderRadius: 10,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  iconBadgeMint: { backgroundColor: "#8FF0C6" },
+  iconBadgePink: { backgroundColor: "#FF9ECF" },
+  iconBadgePeach: { backgroundColor: "#FFB899" },
+  iconBadgeLavender: { backgroundColor: "#C4B5FD" },
+  fieldBody: {
+    flex: 1,
+  },
+  fieldLabel: {
+    marginBottom: 3,
+    color: "rgba(235, 235, 245, 0.52)",
+    fontSize: 10.5,
+    fontWeight: "800",
+    letterSpacing: 1,
+  },
+  inlineInput: {
+    color: "#FFFFFF",
+    fontSize: 15,
+    fontWeight: "600",
+    paddingVertical: 2,
+    paddingHorizontal: 0,
+    ...(Platform.OS === "web" ? ({ outlineStyle: "none" } as any) : {}),
+  },
+  usernameInlineRow: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
   usernamePrefix: {
-    position: "absolute",
-    zIndex: 1,
-    left: 14,
-    color: Palette.textSecondary,
-    fontSize: 14,
+    color: "rgba(235, 235, 245, 0.55)",
+    fontSize: 15,
+    fontWeight: "600",
+    marginRight: 4,
   },
-  usernameTextInput: { flex: 1, paddingLeft: 32 },
-  helperText: { marginTop: 5, color: Palette.textMuted, fontSize: 10, lineHeight: 15 },
-  bioInput: { minHeight: 90, paddingTop: 13 },
+  usernameTextInput: {
+    flex: 1,
+  },
+  helperText: {
+    marginTop: 5,
+    color: "rgba(235, 235, 245, 0.45)",
+    fontSize: 11,
+    lineHeight: 15,
+  },
+  bioCard: {
+    backgroundColor: "#121214",
+    borderRadius: 22,
+    borderWidth: 1,
+    borderColor: "rgba(255, 255, 255, 0.07)",
+    padding: 16,
+    marginBottom: 18,
+  },
+  bioHeaderRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginBottom: 10,
+  },
+  bioHeaderLeft: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+  },
+  bioLabel: {
+    color: "rgba(235, 235, 245, 0.52)",
+    fontSize: 10.5,
+    fontWeight: "800",
+    letterSpacing: 1,
+  },
   characterCount: {
-    marginTop: 4,
-    color: Palette.textMuted,
-    fontSize: 10,
-    textAlign: "right",
+    color: "rgba(235, 235, 245, 0.55)",
+    fontSize: 11.5,
+    fontWeight: "600",
+  },
+  bioInput: {
+    color: "#FFFFFF",
+    fontSize: 14.5,
+    lineHeight: 20,
+    minHeight: 58,
+    paddingVertical: 2,
+    paddingHorizontal: 0,
+    ...(Platform.OS === "web" ? ({ outlineStyle: "none" } as any) : {}),
+  },
+  progressTrack: {
+    height: 3,
+    borderRadius: 2,
+    backgroundColor: "rgba(255, 255, 255, 0.1)",
+    marginTop: 12,
+    overflow: "hidden",
+  },
+  progressFill: {
+    height: "100%",
+    borderRadius: 2,
+    backgroundColor: "#FCE883",
   },
   errorBox: {
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
-    padding: 11,
-    marginBottom: 15,
-    borderRadius: 12,
-    backgroundColor: "#FCE8E5",
+    padding: 12,
+    marginBottom: 14,
+    borderRadius: 14,
+    backgroundColor: "rgba(255, 69, 58, 0.14)",
+    borderWidth: 1,
+    borderColor: "rgba(255, 69, 58, 0.3)",
   },
-  errorText: { flex: 1, color: "#9E2A2B", fontSize: 12, lineHeight: 17 },
-  actions: { flexDirection: "row", flexWrap: "wrap", gap: 10, marginTop: 4 },
+  errorText: { flex: 1, color: "#FF9F9A", fontSize: 12, lineHeight: 17 },
+  actions: {
+    flexDirection: "row",
+    gap: 12,
+    marginTop: 4,
+  },
   cancelButton: {
     flex: 1,
-    minWidth: 120,
-    minHeight: 49,
+    minHeight: 50,
     alignItems: "center",
     justifyContent: "center",
-    borderRadius: 14,
+    borderRadius: 16,
     borderWidth: 1,
-    borderColor: Palette.borderSubtle,
-    backgroundColor: Palette.pureWhite,
+    borderColor: "rgba(255, 255, 255, 0.08)",
+    backgroundColor: "#1A1A1D",
   },
-  cancelText: { color: Palette.deepTeal, fontSize: 13, fontWeight: "700" },
+  cancelText: { color: "#FFFFFF", fontSize: 14, fontWeight: "700" },
   saveButton: {
-    flex: 1,
-    minWidth: 120,
-    minHeight: 49,
+    flex: 1.15,
+    minHeight: 50,
     alignItems: "center",
     justifyContent: "center",
-    borderRadius: 14,
-    backgroundColor: Palette.oceanTeal,
+    borderRadius: 16,
+    backgroundColor: "#FFFFFF",
   },
   disabledButton: { opacity: 0.6 },
-  saveText: { color: Palette.pureWhite, fontSize: 13, fontWeight: "800" },
+  saveText: { color: "#111111", fontSize: 14, fontWeight: "800" },
 });
